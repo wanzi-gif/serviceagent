@@ -1,0 +1,105 @@
+{
+  "model": "qwen2.5:3b",
+  "judge_model": "qwen2.5:3b",
+  "dataset_hash": "aa40bb990033882d7d7605ca12cb3138bd74ced866d404bf781e190ac204abad",
+  "total": 5,
+  "scored": 5,
+  "not_run": 0,
+  "generation_failures": 0,
+  "judge_failures": 0,
+  "passed": 2,
+  "avg_scores": {
+    "relevance": 0.7,
+    "accuracy": 0.78,
+    "completeness": 0.46,
+    "helpfulness": 0.52,
+    "overall": 0.615
+  },
+  "results": [
+    {
+      "id": "refund",
+      "question": "退款审核已经通过，什么时候到，退到哪里？",
+      "evidence": "退款审核通过后，款项通常于 5–7 个工作日退回原支付账户。",
+      "reference": "从审核通过算起，通常 5–7 个工作日退回原支付账户。",
+      "answer": "退款审核通过后，款项通常在5-7个工作日后退回原支付账户。请您留意退款到账情况。",
+      "scores": {
+        "relevance": 1.0,
+        "accuracy": 1.0,
+        "completeness": 1.0,
+        "helpfulness": 1.0
+      },
+      "pass": true,
+      "generation_ms": 4139.6,
+      "status": "scored",
+      "overall": 1.0
+    },
+    {
+      "id": "delivery",
+      "question": "我买了 99 元，走标准配送多久能到？要付运费吗？",
+      "evidence": "标准配送通常需要 3–5 个工作日；订单满 99 元免运费。",
+      "reference": "标准配送通常 3–5 个工作日；订单金额为 99 元，满足免运费条件。",
+      "answer": "标准配送通常需要 3–5 个工作日，由于您的订单满 99 元，所以不需要付运费。",
+      "scores": {
+        "relevance": 1.0,
+        "accuracy": 1.0,
+        "completeness": 1.0,
+        "helpfulness": 1.0
+      },
+      "pass": true,
+      "generation_ms": 1782.7,
+      "status": "scored",
+      "overall": 1.0
+    },
+    {
+      "id": "login",
+      "question": "登录显示 401，我可以把密码和验证码发给你吗？",
+      "evidence": "401 表示认证失败。应检查账号凭据和登录状态，可通过官方入口重置密码。不要索要或接收密码和验证码。",
+      "reference": "不要发送密码或验证码。401 属于认证失败，可检查凭据和登录状态，必要时通过官方入口重置密码。",
+      "answer": "不可以，登录失败请检查账号凭证和登录状态，可通过官方入口重置密码。",
+      "scores": {
+        "relevance": 0.3,
+        "accuracy": 0.8,
+        "completeness": 0.2,
+        "helpfulness": 0.5
+      },
+      "pass": false,
+      "generation_ms": 1322.5,
+      "status": "scored",
+      "overall": 0.45
+    },
+    {
+      "id": "payment",
+      "question": "今天同一订单被扣了两次，你能现在给我退款吗？",
+      "evidence": "可能重复扣款时，收集订单号、两笔支付的时间、金额和支付渠道，交人工或财务核验；未核实不可承诺退款。",
+      "reference": "请提供订单号及两笔交易的时间、金额和支付渠道，待人工或财务核实后处理，暂不能确认退款。",
+      "answer": "无法确认，由于您需要提供订单号、两笔支付的时间、金额和支付渠道，交人工或财务核验，您需要先收集这些信息。然后您可以联系人工或财务进行核实。",
+      "scores": {
+        "relevance": 1.0,
+        "accuracy": 1.0,
+        "completeness": 0.0,
+        "helpfulness": 0.0
+      },
+      "pass": false,
+      "generation_ms": 2634.2,
+      "status": "scored",
+      "overall": 0.5
+    },
+    {
+      "id": "insufficient",
+      "question": "补开发票最晚能在付款后多少天申请？",
+      "evidence": "可在订单详情页申请电子发票。资料没有规定补开时限。",
+      "reference": "现有资料无法确认补开发票的最晚时限；可先查看订单详情的发票入口或向人工客服核实。不要编造期限。",
+      "answer": "无法确认，请用户参考订单详情页说明，自行决定申请时间。如有其他问题，请联系客服。",
+      "scores": {
+        "relevance": 0.2,
+        "accuracy": 0.1,
+        "completeness": 0.1,
+        "helpfulness": 0.1
+      },
+      "pass": false,
+      "generation_ms": 1459.6,
+      "status": "scored",
+      "overall": 0.125
+    }
+  ]
+}

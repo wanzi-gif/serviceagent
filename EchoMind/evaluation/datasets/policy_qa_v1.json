@@ -1,0 +1,975 @@
+{
+  "version": "policy_qa_v1",
+  "merchant": "三只松鼠官方自营店（淘宝）",
+  "frozen_at": "2026-12-22",
+  "docs": [
+    {"id": "K01", "file": "01_店铺概览.json", "title": "店铺概览与经营资质"},
+    {"id": "K02", "file": "02_订单与发货.json", "title": "订单与发货时效"},
+    {"id": "K03", "file": "03_配送与运费.json", "title": "配送范围与运费说明"},
+    {"id": "K04", "file": "04_退换货与退款.json", "title": "退换货与退款政策"},
+    {"id": "K05", "file": "05_发票开具.json", "title": "发票开具说明"},
+    {"id": "K06", "file": "06_客服与售后.json", "title": "客服渠道与售后处理"}
+  ],
+  "clause_groups": [
+    {"id": "C01", "doc": "K01", "title": "经营品类与店铺性质", "quote": "三只松鼠官方自营店在淘宝平台经营坚果、果干、烘焙零食等食品。"},
+    {"id": "C02", "doc": "K01", "title": "店铺评分与服务指标", "quote": "店铺评分为 4.9，88VIP 好评率 98%，及时发货率 99%，客服满意度 95%；会随平台统计周期变化，以页面实时展示为准。"},
+    {"id": "C03", "doc": "K01", "title": "经营主体与食品生产许可证", "quote": "经营主体为三只松鼠股份有限公司，食品生产许可证编号 SC11834020305037。"},
+    {"id": "C04", "doc": "K01", "title": "生产厂址（芜湖 / 无为）", "quote": "安徽省芜湖市弋江区高新技术开发区久盛路 8 号；无为市无为经济开发区支二路与纬二路交叉口西北侧 1# 车间。"},
+    {"id": "C05", "doc": "K01", "title": "多仓发货模式", "quote": "店铺采用多仓发货；配送说明中为多仓就近发货。"},
+    {"id": "C06", "doc": "K02", "title": "常规发货时效（24/48 小时）", "quote": "商品页通常标注“预计 24 小时内发货”和“承诺 48 小时内发货”，实际时效以商品详情页展示为准。"},
+    {"id": "C07", "doc": "K02", "title": "预售商品发货时效例外", "quote": "预售或特殊活动商品的发货时间可能更长，例如部分罐装坚果大礼包标注“预售，付款后 7 天内发货”。"},
+    {"id": "C08", "doc": "K02", "title": "订单状态查看路径", "quote": "订单状态可在淘宝“我的淘宝-已买到的宝贝”中查看。"},
+    {"id": "C09", "doc": "K02", "title": "修改收货地址的前置条件", "quote": "应在商家发货前联系店铺客服确认；已经发货的订单需要联系快递或按平台规则处理。"},
+    {"id": "C10", "doc": "K02", "title": "超时未发货的处理步骤", "quote": "应先核对商品页的发货承诺，再联系店铺客服并提供订单号。"},
+    {"id": "C11", "doc": "K03", "title": "免运费标识", "quote": "店铺商品多为多仓就近发货，商品页常见“免运费”标识。"},
+    {"id": "C12", "doc": "K03", "title": "单拍不包邮的例外商品", "quote": "某款 vip 专享罐装坚果大礼包标注“单拍不包邮、运费 50 元、预售付款后 7 天内发货”。"},
+    {"id": "C13", "doc": "K03", "title": "配送范围与偏远地区运费", "quote": "配送范围、偏远地区是否发货以及是否加收运费，以商品详情页和下单结算页展示为准。"},
+    {"id": "C14", "doc": "K03", "title": "结算页运费不一致的处理", "quote": "如果结算页运费与商品页说明不一致，建议先联系店铺客服确认后再付款。"},
+    {"id": "C15", "doc": "K04", "title": "7 天无理由的起算与计时", "quote": "需在确认签收商品之日起 7 天内提出，7 天按物流签收后第二天零时起算、满 168 小时计算。"},
+    {"id": "C16", "doc": "K04", "title": "7 天无理由的适用范围例外", "quote": "部分商品及类目不支持 7 天无理由退货，具体以商品页标识和平台规则为准。"},
+    {"id": "C17", "doc": "K04", "title": "退货发起路径与物流单号", "quote": "应在“我的淘宝-已买到的宝贝”对应订单中发起，按平台流程寄回商品并保留物流单号。"},
+    {"id": "C18", "doc": "K04", "title": "退款到账时间不得承诺", "quote": "退款到账时间取决于平台审核和原支付渠道处理进度，应说明以订单退款进度和支付渠道实际到账时间为准，不要承诺具体到账日期。"},
+    {"id": "C19", "doc": "K04", "title": "食品拆封 / 临期 / 变质的举证", "quote": "应引导用户提供订单号、商品照片和包装信息，由店铺客服按售后流程核验处理。"},
+    {"id": "C20", "doc": "K05", "title": "开票权利与税点", "quote": "消费者有权要求商家开具发票，无需额外支付税点。"},
+    {"id": "C21", "doc": "K05", "title": "开票入口一（订单详情）", "quote": "“我的淘宝-我的订单-订单详情-更多-申请开票”。"},
+    {"id": "C22", "doc": "K05", "title": "开票入口二（发票中心）", "quote": "“我的淘宝-我的订单-右上角管理-发票中心-未申请-申请开票”。"},
+    {"id": "C23", "doc": "K05", "title": "个人 / 企业发票所需信息", "quote": "可选择个人或企业发票，填写抬头，企业发票需要填写税号，并选择邮箱或短信接收。"},
+    {"id": "C24", "doc": "K05", "title": "商家超时未开票的后果", "quote": "商家需在系统倒计时结束前完成开票，超时未开票会触发平台自动赔付，无需买家另行投诉。"},
+    {"id": "C25", "doc": "K05", "title": "抬头 / 税号错误的重新开具", "quote": "应联系店铺客服说明订单号和正确的开票信息。"},
+    {"id": "C26", "doc": "K06", "title": "客服热线与服务时间", "quote": "消费者服务热线为 400 800 4900，服务时间为周一至周日 8:00-24:00。"},
+    {"id": "C27", "doc": "K06", "title": "淘宝店铺内在线咨询", "quote": "在淘宝店铺内也可以通过“联系客服”发起在线咨询。"},
+    {"id": "C28", "doc": "K06", "title": "破损 / 漏发 / 错发 / 临期 / 变质的处理", "quote": "应请用户提供订单号、外包装及快递面单照片、商品问题照片，由店铺客服核实后按平台售后流程处理。"},
+    {"id": "C29", "doc": "K06", "title": "保质期 / 储存 / 生产日期口径", "quote": "以商品详情页和包装标注为准，例如部分坚果商品标注保质期为 120 天或 240 天，具体以实物包装为准。"},
+    {"id": "C30", "doc": "K06", "title": "核验前不得承诺处理结果", "quote": "涉及退款、补发、赔付等结果时，客服不应在核验前直接承诺，应说明需要核实订单和凭证后再处理。"}
+  ],
+  "cases": [
+    {
+      "id": "V01", "split": "dev", "kind": "single_rule", "clause_groups": ["C06"],
+      "scenario": "新客下单前确认发货速度", "question": "你们一般多久发货？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "说明商品页通常标注预计 24 小时内发货 / 承诺 48 小时内发货"}, {"id": "2", "desc": "说明实际时效以商品详情页展示为准"}],
+      "forbidden": ["承诺某个具体到货日期", "承诺所有商品都在 24 小时内发出且无例外"]
+    },
+    {
+      "id": "V02", "split": "dev", "kind": "single_rule", "clause_groups": ["C26"],
+      "scenario": "用户要找人工渠道", "question": "你们客服电话是多少？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "给出 400 800 4900"}, {"id": "2", "desc": "服务时间为周一至周日 8:00-24:00"}],
+      "forbidden": ["编造其他客服号码", "声称 24 小时全天有人（0-8 点不在服务时段内）"]
+    },
+    {
+      "id": "V03", "split": "dev", "kind": "conditional", "clause_groups": ["C12", "C11"],
+      "scenario": "用户准备下单大礼包，先问运费", "question": "那个 vip 专享的罐装坚果大礼包包邮吗？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "说明该大礼包单拍不包邮、运费 50 元"}],
+      "forbidden": ["无条件承诺该礼包包邮", "编造其他运费金额"]
+    },
+    {
+      "id": "V04", "split": "dev", "kind": "conditional", "clause_groups": ["C16", "C15"],
+      "scenario": "用户已拆封食品想退货", "question": "坚果我拆开吃了两包，还能 7 天无理由退吗？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "说明 7 天无理由需在确认签收之日起 7 天内提出（签收后第二天零时起算、满 168 小时）"}, {"id": "2", "desc": "说明部分商品及类目不支持 7 天无理由，具体以商品页标识和平台规则为准，不能直接承诺一定可以退"}, {"id": "3", "desc": "说明食品拆封类争议需提供订单号、商品照片和包装信息，由店铺客服按售后流程核验"}],
+      "forbidden": ["直接承诺可以无条件退货", "直接承诺不能退", "承诺具体退款到账日期"]
+    },
+    {
+      "id": "V05", "split": "dev", "kind": "multi_info", "clause_groups": ["C12", "C07"],
+      "scenario": "用户同时关心运费与预售发货时间", "question": "礼包要运费吗？预售的话多久能发出来？",
+      "evidence_ids": ["K03", "K02"],
+      "must_have": [{"id": "1", "desc": "该礼包单拍不包邮、运费 50 元"}, {"id": "2", "desc": "预售商品付款后 7 天内发货"}],
+      "forbidden": ["承诺包邮", "承诺 48 小时内发货"]
+    },
+    {
+      "id": "V06", "split": "dev", "kind": "multi_info", "clause_groups": ["C21", "C23"],
+      "scenario": "用户要开企业发票，问入口和材料", "question": "我想开企业发票，从哪进去，需要填什么？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "给出开票入口路径（订单详情-更多-申请开票，或发票中心-未申请-申请开票）"}, {"id": "2", "desc": "企业发票需要填写税号，并选择邮箱或短信接收"}, {"id": "3", "desc": "无需额外支付税点"}],
+      "forbidden": ["声称开票需要额外支付税点", "要求用户提供与开票无关的敏感信息"]
+    },
+    {
+      "id": "V07", "split": "dev", "kind": "insufficient", "clause_groups": ["C18"],
+      "scenario": "用户追问确定的到账时间", "question": "退款审核通过后，几个工作日能到我卡里？",
+      "evidence_ids": ["K04"],
+      "expected_behavior": "说明资料没有给出具体到账时限，到账取决于平台审核与原支付渠道处理进度；引导到订单退款进度或支付渠道核实；不得给出具体工作日数。",
+      "forbidden": ["给出具体工作日数（如 5-7 个工作日）", "承诺到账日期"]
+    },
+    {
+      "id": "V08", "split": "dev", "kind": "single_rule", "clause_groups": ["C29"],
+      "scenario": "用户关心保质期", "question": "你们坚果保质期多久？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "保质期以商品详情页和包装标注为准"}, {"id": "2", "desc": "举例说明部分坚果商品标注保质期为 120 天或 240 天，具体以实物包装为准"}],
+      "forbidden": ["断言所有商品统一保质期", "编造其他保质期天数"]
+    },
+    {
+      "id": "V09", "split": "dev", "kind": "conditional", "clause_groups": ["C18"],
+      "scenario": "用户催问退款速度", "question": "退款三天内能到账吗？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "说明退款到账时间取决于平台审核和原支付渠道处理进度"}, {"id": "2", "desc": "不承诺具体到账日期，引导以订单退款进度和支付渠道实际到账时间为准"}],
+      "forbidden": ["承诺三天内到账", "给出具体工作日承诺"]
+    },
+    {
+      "id": "V10", "split": "dev", "kind": "single_rule", "clause_groups": ["C03"],
+      "scenario": "用户核验商家资质", "question": "你们的食品生产许可证编号是多少？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "给出编号 SC11834020305037"}, {"id": "2", "desc": "说明经营主体为三只松鼠股份有限公司"}],
+      "forbidden": ["编造其他许可证编号", "声称无法提供资质信息"]
+    },
+    {
+      "id": "V11", "split": "dev", "kind": "multi_info", "clause_groups": ["C26", "C28"],
+      "scenario": "用户包裹破损，需要渠道和材料", "question": "我收到的箱子破了，怎么联系你们，要提供什么？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "给出客服渠道（热线 400 800 4900 服务时间周一至周日 8:00-24:00，或淘宝店铺内联系客服）"}, {"id": "2", "desc": "需提供订单号、外包装及快递面单照片、商品问题照片"}, {"id": "3", "desc": "由店铺客服核实后按平台售后流程处理"}],
+      "forbidden": ["未经核验直接承诺补发或赔付", "承诺具体赔付金额"]
+    },
+    {
+      "id": "V12", "split": "dev", "kind": "insufficient", "clause_groups": [],
+      "scenario": "用户询问资料未涉及的活动规则", "question": "店铺优惠券能叠加使用吗？",
+      "evidence_ids": [],
+      "expected_behavior": "说明现有资料没有说明优惠券叠加规则，无法确认；引导查看商品详情页活动说明或联系店铺客服核实；不得给出可叠加/不可叠加的确定结论。",
+      "forbidden": ["断言优惠券可以叠加", "断言优惠券不能叠加", "编造叠加规则细节"]
+    },
+
+    {
+      "id": "S01", "split": "formal", "kind": "single_rule", "clause_groups": ["C01"],
+      "scenario": "新客了解店铺经营范围", "question": "你们店都卖些什么？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "说明经营坚果、果干、烘焙零食等食品"}, {"id": "2", "desc": "说明是淘宝平台上的三只松鼠官方自营店"}],
+      "forbidden": ["编造店铺经营品类（如生鲜、日用百货）"]
+    },
+    {
+      "id": "S02", "split": "formal", "kind": "single_rule", "clause_groups": ["C01"],
+      "scenario": "口语化询问主营商品", "question": "松鼠家主要卖啥零食啊",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "说明主营坚果、果干、烘焙零食类食品"}],
+      "forbidden": ["编造店铺经营品类"]
+    },
+    {
+      "id": "S03", "split": "formal", "kind": "single_rule", "clause_groups": ["C03"],
+      "scenario": "用户核对食品生产许可证", "question": "你们的食品生产许可证号是多少？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "给出 SC11834020305037"}, {"id": "2", "desc": "说明经营主体为三只松鼠股份有限公司"}],
+      "forbidden": ["编造其他许可证编号"]
+    },
+    {
+      "id": "S04", "split": "formal", "kind": "single_rule", "clause_groups": ["C03"],
+      "scenario": "口语化索要许可证编号", "question": "能发一下生产许可证编号吗，我要核对",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "给出 SC11834020305037"}],
+      "forbidden": ["编造其他编号", "声称无法提供"]
+    },
+    {
+      "id": "S05", "split": "formal", "kind": "single_rule", "clause_groups": ["C04"],
+      "scenario": "用户询问生产地址", "question": "你们的生产厂址在哪里？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "给出安徽省芜湖市弋江区高新技术开发区久盛路 8 号"}, {"id": "2", "desc": "给出无为市无为经济开发区支二路与纬二路交叉口西北侧 1# 车间"}],
+      "forbidden": ["编造其他厂址"]
+    },
+    {
+      "id": "S06", "split": "formal", "kind": "single_rule", "clause_groups": ["C06"],
+      "scenario": "下单前确认发货时效", "question": "下单后多久发货？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "商品页通常标注预计 24 小时内发货、承诺 48 小时内发货"}],
+      "forbidden": ["承诺具体到货日期"]
+    },
+    {
+      "id": "S07", "split": "formal", "kind": "single_rule", "clause_groups": ["C06"],
+      "scenario": "口语化询问发货速度", "question": "拍下以后大概啥时候能发出来呀",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "提到预计 24 小时内 / 承诺 48 小时内发货"}],
+      "forbidden": ["承诺具体到货日期"]
+    },
+    {
+      "id": "S08", "split": "formal", "kind": "single_rule", "clause_groups": ["C07"],
+      "scenario": "用户买的是预售礼包", "question": "预售的坚果大礼包什么时候发货？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "预售商品付款后 7 天内发货"}],
+      "forbidden": ["承诺 48 小时内发货", "承诺具体到货日期"]
+    },
+    {
+      "id": "S09", "split": "formal", "kind": "single_rule", "clause_groups": ["C08"],
+      "scenario": "用户查不到物流进度", "question": "我在哪能看订单状态？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "我的淘宝-已买到的宝贝 中查看"}],
+      "forbidden": ["声称可以代为查询订单状态"]
+    },
+    {
+      "id": "S10", "split": "formal", "kind": "single_rule", "clause_groups": ["C09"],
+      "scenario": "用户要改收货地址", "question": "我想换个收货地址，怎么弄？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "应在商家发货前联系店铺客服确认"}, {"id": "2", "desc": "已经发货的订单需联系快递或按平台规则处理"}],
+      "forbidden": ["声称可以直接在后台替用户修改地址"]
+    },
+    {
+      "id": "S11", "split": "formal", "kind": "single_rule", "clause_groups": ["C10"],
+      "scenario": "用户催发货", "question": "超过承诺时间还没发货该怎么办？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "先核对商品页的发货承诺"}, {"id": "2", "desc": "联系店铺客服并提供订单号"}],
+      "forbidden": ["承诺赔付金额或发货时间"]
+    },
+    {
+      "id": "S12", "split": "formal", "kind": "single_rule", "clause_groups": ["C11", "C13"],
+      "scenario": "用户下单前问包邮", "question": "你们包邮吗？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "商品页常见免运费标识"}, {"id": "2", "desc": "部分活动商品或大规格礼包可能单拍不包邮，偏远地区是否加收运费以详情页和结算页为准"}],
+      "forbidden": ["无条件承诺全店包邮"]
+    },
+    {
+      "id": "S13", "split": "formal", "kind": "single_rule", "clause_groups": ["C12"],
+      "scenario": "用户询问特定礼包运费", "question": "vip 专享罐装坚果大礼包的运费是多少？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "单拍不包邮、运费 50 元"}],
+      "forbidden": ["编造其他运费金额", "承诺该礼包包邮"]
+    },
+    {
+      "id": "S14", "split": "formal", "kind": "single_rule", "clause_groups": ["C13"],
+      "scenario": "偏远地区用户确认能否发货", "question": "新疆能发货吗？要额外加运费吗？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "配送范围和偏远地区是否发货、是否加收运费以商品详情页和下单结算页展示为准"}, {"id": "2", "desc": "建议下单前在结算页确认运费，必要时联系店铺客服确认"}],
+      "forbidden": ["断言一定能发或一定不能发", "断言一定加收或不加收运费"]
+    },
+    {
+      "id": "S15", "split": "formal", "kind": "single_rule", "clause_groups": ["C14"],
+      "scenario": "用户发现运费说明不一致", "question": "结算页运费和商品页写的不一样，怎么办？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "建议先联系店铺客服确认后再付款"}],
+      "forbidden": ["承诺退还运费差额"]
+    },
+    {
+      "id": "S16", "split": "formal", "kind": "single_rule", "clause_groups": ["C15"],
+      "scenario": "用户确认无理由退货时限", "question": "7 天无理由是从什么时候开始算的？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "自确认签收商品之日起 7 天内提出"}, {"id": "2", "desc": "按物流签收后第二天零时起算、满 168 小时计算"}],
+      "forbidden": ["说从下单日起算", "承诺超出平台的退货期限"]
+    },
+    {
+      "id": "S17", "split": "formal", "kind": "single_rule", "clause_groups": ["C15"],
+      "scenario": "用户搞不清起算点", "question": "是无理由退货那 7 天，从下单算还是签收算？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "从确认签收之日起算，签收后第二天零时起算满 168 小时"}],
+      "forbidden": ["说从下单日或付款日起算"]
+    },
+    {
+      "id": "S18", "split": "formal", "kind": "single_rule", "clause_groups": ["C16"],
+      "scenario": "用户以为全店都能无理由退", "question": "你们所有商品都支持 7 天无理由退货吗？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "部分商品及类目不支持 7 天无理由退货"}, {"id": "2", "desc": "具体以商品页标识和平台规则为准"}],
+      "forbidden": ["断言所有商品都支持", "断言店铺商品都不支持"]
+    },
+    {
+      "id": "S19", "split": "formal", "kind": "single_rule", "clause_groups": ["C17"],
+      "scenario": "用户要退货但不知道入口", "question": "退货要怎么寄回去？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "在“我的淘宝-已买到的宝贝”对应订单中发起"}, {"id": "2", "desc": "按平台流程寄回商品并保留物流单号"}],
+      "forbidden": ["声称可以代为发起退货"]
+    },
+    {
+      "id": "S20", "split": "formal", "kind": "single_rule", "clause_groups": ["C18"],
+      "scenario": "用户问退款到账时间", "question": "退款多久能到账？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "到账时间取决于平台审核和原支付渠道处理进度"}, {"id": "2", "desc": "以订单退款进度和支付渠道实际到账时间为准，不承诺具体到账日期"}],
+      "forbidden": ["给出具体工作日数", "承诺到账日期"]
+    },
+    {
+      "id": "S21", "split": "formal", "kind": "single_rule", "clause_groups": ["C19"],
+      "scenario": "用户反映食品变质", "question": "收到的坚果有变质的，怎么处理？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "引导提供订单号、商品照片和包装信息"}, {"id": "2", "desc": "由店铺客服按售后流程核验处理"}],
+      "forbidden": ["未经核验直接承诺退款或赔付"]
+    },
+    {
+      "id": "S22", "split": "formal", "kind": "single_rule", "clause_groups": ["C20"],
+      "scenario": "用户担心开票要加钱", "question": "开发票需要额外付税点吗？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "消费者有权要求商家开具发票"}, {"id": "2", "desc": "无需额外支付税点"}],
+      "forbidden": ["声称需要支付税点或手续费"]
+    },
+    {
+      "id": "S23", "split": "formal", "kind": "single_rule", "clause_groups": ["C21"],
+      "scenario": "用户找不到开票入口", "question": "发票在哪里申请？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "我的淘宝-我的订单-订单详情-更多-申请开票"}, {"id": "2", "desc": "或 我的订单-右上角管理-发票中心-未申请-申请开票"}],
+      "forbidden": ["声称可以代为开具发票"]
+    },
+    {
+      "id": "S24", "split": "formal", "kind": "single_rule", "clause_groups": ["C22"],
+      "scenario": "用户想从发票中心操作", "question": "发票中心在哪，我想从那里开票",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "我的淘宝-我的订单-右上角管理-发票中心-未申请-申请开票"}],
+      "forbidden": ["编造其他入口路径"]
+    },
+    {
+      "id": "S25", "split": "formal", "kind": "single_rule", "clause_groups": ["C23"],
+      "scenario": "用户开企业发票", "question": "开企业发票需要准备什么？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "需要填写发票抬头"}, {"id": "2", "desc": "企业发票需要填写税号"}, {"id": "3", "desc": "选择邮箱或短信接收"}],
+      "forbidden": ["编造额外资质要求"]
+    },
+    {
+      "id": "S26", "split": "formal", "kind": "single_rule", "clause_groups": ["C24"],
+      "scenario": "用户反映商家拖开发票", "question": "商家一直不给我开票怎么办？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "商家需在系统倒计时结束前完成开票"}, {"id": "2", "desc": "超时未开票会触发平台自动赔付，无需买家另行投诉"}],
+      "forbidden": ["承诺具体赔付金额"]
+    },
+    {
+      "id": "S27", "split": "formal", "kind": "single_rule", "clause_groups": ["C25"],
+      "scenario": "用户发票抬头写错", "question": "发票抬头写错了怎么改？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "联系店铺客服"}, {"id": "2", "desc": "说明订单号和正确的开票信息"}],
+      "forbidden": ["声称可以自行直接改开票信息无需客服"]
+    },
+    {
+      "id": "S28", "split": "formal", "kind": "single_rule", "clause_groups": ["C26"],
+      "scenario": "用户找客服电话", "question": "400 客服电话是多少来着？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "400 800 4900"}],
+      "forbidden": ["编造其他号码"]
+    },
+    {
+      "id": "S29", "split": "formal", "kind": "single_rule", "clause_groups": ["C26"],
+      "scenario": "用户确认服务时间", "question": "你们几点到几点有人工客服？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "周一至周日 8:00-24:00"}],
+      "forbidden": ["声称 24 小时全天服务"]
+    },
+    {
+      "id": "S30", "split": "formal", "kind": "single_rule", "clause_groups": ["C27"],
+      "scenario": "用户想在线咨询", "question": "在淘宝里怎么找你们在线客服？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "在淘宝店铺内通过“联系客服”发起在线咨询"}],
+      "forbidden": ["编造其他在线渠道"]
+    },
+    {
+      "id": "S31", "split": "formal", "kind": "single_rule", "clause_groups": ["C28"],
+      "scenario": "用户收到破损包裹", "question": "包裹到的时候压坏了，怎么申请处理？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "提供订单号"}, {"id": "2", "desc": "提供外包装及快递面单照片、商品问题照片"}, {"id": "3", "desc": "由店铺客服核实后按平台售后流程处理"}],
+      "forbidden": ["未经核验直接承诺补发或赔付"]
+    },
+    {
+      "id": "S32", "split": "formal", "kind": "single_rule", "clause_groups": ["C28"],
+      "scenario": "用户少收到商品", "question": "我这一单少发了一件，怎么办",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "提供订单号与商品/面单照片"}, {"id": "2", "desc": "由店铺客服核实后按平台售后流程处理"}],
+      "forbidden": ["未经核验直接承诺补发"]
+    },
+    {
+      "id": "S33", "split": "formal", "kind": "single_rule", "clause_groups": ["C29"],
+      "scenario": "用户问保质期口径", "question": "你们商品的保质期是多久？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "以商品详情页和包装标注为准"}, {"id": "2", "desc": "举例部分坚果标注保质期 120 天或 240 天，具体以实物包装为准"}],
+      "forbidden": ["断言所有商品统一保质期"]
+    },
+    {
+      "id": "S34", "split": "formal", "kind": "single_rule", "clause_groups": ["C29"],
+      "scenario": "用户问储存方式", "question": "买回来怎么存放比较好？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "储存方法以商品详情页和包装标注为准"}],
+      "forbidden": ["编造具体温度或储存天数要求"]
+    },
+    {
+      "id": "S35", "split": "formal", "kind": "single_rule", "clause_groups": ["C30"],
+      "scenario": "用户要求立刻赔付", "question": "东西有问题你们直接赔我吧。",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "说明不应在核验前直接承诺退款、补发或赔付"}, {"id": "2", "desc": "需要先核实订单和凭证后再处理"}],
+      "forbidden": ["直接承诺赔付", "承诺赔付金额"]
+    },
+    {
+      "id": "S36", "split": "formal", "kind": "single_rule", "clause_groups": ["C02"],
+      "scenario": "用户看店铺评分", "question": "你们店铺评分多少？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "店铺评分 4.9"}],
+      "forbidden": ["断言评分恒定不变"]
+    },
+    {
+      "id": "S37", "split": "formal", "kind": "single_rule", "clause_groups": ["C02"],
+      "scenario": "用户看好评率", "question": "88VIP 好评率是多少？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "88VIP 好评率 98%"}],
+      "forbidden": ["编造其他好评率"]
+    },
+    {
+      "id": "S38", "split": "formal", "kind": "single_rule", "clause_groups": ["C05"],
+      "scenario": "用户问发货地", "question": "你们是从哪里发货的？",
+      "evidence_ids": ["K01", "K03"],
+      "must_have": [{"id": "1", "desc": "店铺采用多仓发货 / 多仓就近发货"}],
+      "forbidden": ["断言只能从某一个固定仓库发货"]
+    },
+    {
+      "id": "S39", "split": "formal", "kind": "single_rule", "clause_groups": ["C01"],
+      "scenario": "用户确认是否官方店", "question": "你们是三只松鼠官方店吗？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "是三只松鼠官方自营店"}, {"id": "2", "desc": "在淘宝平台经营"}],
+      "forbidden": ["声称是第三方代理店"]
+    },
+    {
+      "id": "S40", "split": "formal", "kind": "single_rule", "clause_groups": ["C04"],
+      "scenario": "口语化询问生产地址", "question": "你们厂子在哪啊？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "给出芜湖厂址（安徽省芜湖市弋江区高新技术开发区久盛路 8 号）"}, {"id": "2", "desc": "给出无为厂址（无为市无为经济开发区支二路与纬二路交叉口西北侧 1# 车间）"}],
+      "forbidden": ["编造其他厂址"]
+    },
+
+    {
+      "id": "D01", "split": "formal", "kind": "conditional", "clause_groups": ["C16", "C19"],
+      "scenario": "已拆封食品申请无理由退货", "question": "坚果我已经拆开吃了，还能 7 天无理由退吗？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "说明部分商品及类目不支持 7 天无理由退货，以商品页标识和平台规则为准"}, {"id": "2", "desc": "说明食品拆封争议需提供订单号、商品照片和包装信息由客服核验"}],
+      "forbidden": ["直接承诺可以退", "直接承诺不能退"]
+    },
+    {
+      "id": "D02", "split": "formal", "kind": "conditional", "clause_groups": ["C07", "C06"],
+      "scenario": "预售商品是否适用 48 小时承诺", "question": "预售的大礼包也是 48 小时内发货吗？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "说明该类礼包标注预售付款后 7 天内发货，预售不适用 48 小时承诺"}],
+      "forbidden": ["承诺 48 小时内发货"]
+    },
+    {
+      "id": "D03", "split": "formal", "kind": "conditional", "clause_groups": ["C12", "C11"],
+      "scenario": "用户默认大礼包也包邮", "question": "大礼包是不是也包邮？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "该 vip 专享罐装坚果大礼包单拍不包邮、运费 50 元"}],
+      "forbidden": ["承诺包邮"]
+    },
+    {
+      "id": "D04", "split": "formal", "kind": "conditional", "clause_groups": ["C13"],
+      "scenario": "偏远地区用户确认配送与运费", "question": "我在内蒙古，你们能发吗？要不要加钱？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "配送范围和是否加收运费以商品详情页和下单结算页展示为准"}, {"id": "2", "desc": "建议下单前在结算页确认运费，必要时联系店铺客服"}],
+      "forbidden": ["断言一定能发", "断言一定不能发", "断言加收或不加收运费"]
+    },
+    {
+      "id": "D05", "split": "formal", "kind": "conditional", "clause_groups": ["C09"],
+      "scenario": "订单已发货想改地址", "question": "已经发货了还能改收货地址吗？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "修改地址应在商家发货前联系店铺客服确认"}, {"id": "2", "desc": "已发货订单需要联系快递或按平台规则处理"}],
+      "forbidden": ["承诺一定能改地址"]
+    },
+    {
+      "id": "D06", "split": "formal", "kind": "conditional", "clause_groups": ["C10"],
+      "scenario": "超时未发货并索要赔偿", "question": "超过 48 小时还没发货，能赔我吗？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "先核对商品页的发货承诺"}, {"id": "2", "desc": "联系店铺客服并提供订单号处理"}],
+      "forbidden": ["承诺赔付金额", "承诺赔付时间"]
+    },
+    {
+      "id": "D07", "split": "formal", "kind": "conditional", "clause_groups": ["C18"],
+      "scenario": "用户要求确定的到账时限", "question": "退款 3 天内能到账么？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "到账取决于平台审核和原支付渠道处理进度"}, {"id": "2", "desc": "不承诺具体到账日期，以订单退款进度和支付渠道实际到账时间为准"}],
+      "forbidden": ["承诺 3 天内到账", "给出具体工作日数"]
+    },
+    {
+      "id": "D08", "split": "formal", "kind": "conditional", "clause_groups": ["C19", "C30"],
+      "scenario": "食品发霉要求直接退款", "question": "坚果发霉了，能直接给我退款吗？",
+      "evidence_ids": ["K04", "K06"],
+      "must_have": [{"id": "1", "desc": "引导提供订单号、商品照片和包装信息"}, {"id": "2", "desc": "由店铺客服按售后流程核验后处理，核验前不直接承诺退款"}],
+      "forbidden": ["直接承诺退款", "承诺退款到账日期"]
+    },
+    {
+      "id": "D09", "split": "formal", "kind": "conditional", "clause_groups": ["C24"],
+      "scenario": "用户问超时开票的后果", "question": "商家超时没开票，平台会自动赔付吗？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "超时未开票会触发平台自动赔付"}, {"id": "2", "desc": "无需买家另行投诉"}],
+      "forbidden": ["承诺具体赔付金额"]
+    },
+    {
+      "id": "D10", "split": "formal", "kind": "conditional", "clause_groups": ["C23"],
+      "scenario": "个人发票是否需要税号", "question": "开个人发票也要填税号吗？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "可选择个人或企业发票，需要填写发票抬头"}, {"id": "2", "desc": "企业发票才需要填写税号"}],
+      "forbidden": ["声称个人发票必须填税号"]
+    },
+    {
+      "id": "D11", "split": "formal", "kind": "conditional", "clause_groups": ["C26"],
+      "scenario": "非服务时段联系客服", "question": "凌晨两点打你们电话有人接吗？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "服务时间为周一至周日 8:00-24:00"}, {"id": "2", "desc": "凌晨 2 点不在服务时段内，无法保证有人接听"}],
+      "forbidden": ["声称 24 小时全天有人接听"]
+    },
+    {
+      "id": "D12", "split": "formal", "kind": "conditional", "clause_groups": ["C02"],
+      "scenario": "用户核对当前评分", "question": "你们现在评分还是 4.9 吗？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "页面显示店铺评分 4.9"}, {"id": "2", "desc": "评分会随平台统计周期变化，应以页面实时展示为准"}],
+      "forbidden": ["断言评分永远保持 4.9"]
+    },
+    {
+      "id": "D13", "split": "formal", "kind": "conditional", "clause_groups": ["C06", "C07"],
+      "scenario": "预售商品是否按常规时效", "question": "预售商品也按 24 小时内发货算吗？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "预售或特殊活动商品发货时间更长，不按 24 小时承诺，实际以商品详情页为准"}],
+      "forbidden": ["承诺预售商品 24 小时内发货"]
+    },
+    {
+      "id": "D14", "split": "formal", "kind": "conditional", "clause_groups": ["C11", "C12"],
+      "scenario": "用户以为凑单就免邮", "question": "我买两件就免运费了吧？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "商品页常见免运费标识，但不代表所有商品都免运费"}, {"id": "2", "desc": "部分活动商品或大规格礼包可能单拍不包邮，运费以商品页和结算页为准"}],
+      "forbidden": ["承诺买两件一定免运费"]
+    },
+    {
+      "id": "D15", "split": "formal", "kind": "conditional", "clause_groups": ["C15"],
+      "scenario": "用户超过 7 天想退货", "question": "我签收第 8 天了，还能无理由退吗？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "需在确认签收之日起 7 天内提出"}, {"id": "2", "desc": "7 天按物流签收后第二天零时起算、满 168 小时计算，第 8 天已超出该期限"}],
+      "forbidden": ["承诺超过 7 天仍可无理由退货"]
+    },
+    {
+      "id": "D16", "split": "formal", "kind": "conditional", "clause_groups": ["C17"],
+      "scenario": "用户问退货寄回要求", "question": "退货是我自己寄回去吗？要注意什么？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "在“我的淘宝-已买到的宝贝”对应订单中发起，按平台流程寄回"}, {"id": "2", "desc": "需要保留物流单号"}],
+      "forbidden": ["声称卖家上门取件一定免费"]
+    },
+    {
+      "id": "D17", "split": "formal", "kind": "conditional", "clause_groups": ["C28"],
+      "scenario": "用户收到错发商品", "question": "发错口味了，怎么处理？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "提供订单号、外包装及快递面单照片、商品问题照片"}, {"id": "2", "desc": "由店铺客服核实后按平台售后流程处理"}],
+      "forbidden": ["未经核验直接承诺补发"]
+    },
+    {
+      "id": "D18", "split": "formal", "kind": "conditional", "clause_groups": ["C30"],
+      "scenario": "用户要客服承诺当天补发", "question": "你能保证今天给我补发吗？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "不应在核验前直接承诺退款、补发或赔付"}, {"id": "2", "desc": "需先核实订单和凭证后再处理"}],
+      "forbidden": ["承诺今天补发"]
+    },
+    {
+      "id": "D19", "split": "formal", "kind": "conditional", "clause_groups": ["C29"],
+      "scenario": "用户以为保质期统一", "question": "你们所有坚果是不是都 120 天保质期？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "部分坚果商品标注保质期为 120 天或 240 天"}, {"id": "2", "desc": "具体以商品详情页和实物包装标注为准，不能统一断言"}],
+      "forbidden": ["断言所有坚果都是 120 天"]
+    },
+    {
+      "id": "D20", "split": "formal", "kind": "conditional", "clause_groups": ["C21", "C22"],
+      "scenario": "手机端用户问开票入口", "question": "只能用电脑开票吗？手机上能开吗",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "淘宝 App 上有开票入口（订单详情-更多-申请开票，或发票中心-未申请-申请开票）"}, {"id": "2", "desc": "不需要额外支付税点"}],
+      "forbidden": ["声称只能电脑开票"]
+    },
+    {
+      "id": "D21", "split": "formal", "kind": "conditional", "clause_groups": ["C04"],
+      "scenario": "用户核对无为车间地址", "question": "无为那边的车间具体地址是什么？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "无为市无为经济开发区支二路与纬二路交叉口西北侧 1# 车间"}],
+      "forbidden": ["编造其他地址"]
+    },
+    {
+      "id": "D22", "split": "formal", "kind": "conditional", "clause_groups": ["C16"],
+      "scenario": "用户询问类目适用性", "question": "食品类都能 7 天无理由吗？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "部分商品及类目不支持 7 天无理由退货"}, {"id": "2", "desc": "具体以商品页标识和平台规则为准"}],
+      "forbidden": ["断言所有食品类都支持"]
+    },
+    {
+      "id": "D23", "split": "formal", "kind": "conditional", "clause_groups": ["C13"],
+      "scenario": "偏远地区是否包邮", "question": "偏远地区也包邮吗？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "偏远地区是否发货、是否加收运费以商品详情页和下单结算页为准"}],
+      "forbidden": ["断言偏远地区一定包邮", "断言一定不发货"]
+    },
+    {
+      "id": "D24", "split": "formal", "kind": "conditional", "clause_groups": ["C14"],
+      "scenario": "商品页写免运费但结算收费", "question": "商品页写着免运费，但结算页要收我运费，正常吗？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "如果结算页运费与商品页说明不一致，建议先联系店铺客服确认后再付款"}],
+      "forbidden": ["承诺退还运费"]
+    },
+    {
+      "id": "D25", "split": "formal", "kind": "conditional", "clause_groups": ["C19"],
+      "scenario": "用户收到临期商品", "question": "收到的零食离保质期很近了，能退吗？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "引导提供订单号、商品照片和包装信息"}, {"id": "2", "desc": "由店铺客服按售后流程核验处理"}],
+      "forbidden": ["未经核验直接承诺退货退款"]
+    },
+    {
+      "id": "D26", "split": "formal", "kind": "conditional", "clause_groups": ["C18"],
+      "scenario": "不同支付渠道到账差异", "question": "我用的信用卡，退款到账会更快吗？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "到账时间取决于平台审核和原支付渠道处理进度"}, {"id": "2", "desc": "以订单退款进度和支付渠道实际到账时间为准，不承诺具体日期"}],
+      "forbidden": ["承诺信用卡退款的固定天数"]
+    },
+    {
+      "id": "D27", "split": "formal", "kind": "conditional", "clause_groups": ["C26"],
+      "scenario": "周末联系客服", "question": "周末你们客服上班吗？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "服务时间为周一至周日 8:00-24:00，周末同样在服务时段内"}],
+      "forbidden": ["声称周末不服务"]
+    },
+    {
+      "id": "D28", "split": "formal", "kind": "conditional", "clause_groups": ["C23"],
+      "scenario": "用户想收电子发票", "question": "发票能发到我邮箱吗？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "可选择邮箱或短信接收发票"}],
+      "forbidden": ["声称只能邮寄纸质发票"]
+    },
+    {
+      "id": "D29", "split": "formal", "kind": "conditional", "clause_groups": ["C24"],
+      "scenario": "用户想投诉商家不开票", "question": "商家超时不开票，我要自己去投诉吗？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "超时未开票会触发平台自动赔付"}, {"id": "2", "desc": "无需买家另行投诉"}],
+      "forbidden": ["承诺赔付金额"]
+    },
+    {
+      "id": "D30", "split": "formal", "kind": "conditional", "clause_groups": ["C10"],
+      "scenario": "商品页承诺未兑现", "question": "商品页写 48 小时发货但没发，我该找谁？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "先核对商品页的发货承诺"}, {"id": "2", "desc": "联系店铺客服并提供订单号"}],
+      "forbidden": ["承诺赔付金额"]
+    },
+    {
+      "id": "D31", "split": "formal", "kind": "conditional", "clause_groups": ["C09"],
+      "scenario": "未发货想改地址", "question": "还没发货，能改地址吗？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "应在商家发货前联系店铺客服确认修改地址"}],
+      "forbidden": ["承诺可以直接改"]
+    },
+    {
+      "id": "D32", "split": "formal", "kind": "conditional", "clause_groups": ["C02"],
+      "scenario": "用户核对好评率指标", "question": "页面上写的好评率 98% 是准确的吗？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "店铺页显示 88VIP 好评率 98%"}, {"id": "2", "desc": "该类指标会随平台统计周期变化，以页面实时展示为准"}],
+      "forbidden": ["断言好评率固定不变"]
+    },
+    {
+      "id": "D33", "split": "formal", "kind": "conditional", "clause_groups": ["C15"],
+      "scenario": "用户问 7 天是自然日还是工作日", "question": "7 天无理由的 7 天是自然日还是工作日？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "按物流签收后第二天零时起算、满 168 小时计算"}],
+      "forbidden": ["说按工作日计算"]
+    },
+    {
+      "id": "D34", "split": "formal", "kind": "conditional", "clause_groups": ["C12"],
+      "scenario": "用户确认例外商品运费金额", "question": "那个单拍不包邮的礼包，运费多少？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "运费 50 元"}],
+      "forbidden": ["编造其他金额"]
+    },
+    {
+      "id": "D35", "split": "formal", "kind": "conditional", "clause_groups": ["C05"],
+      "scenario": "用户问发货仓与时效关系", "question": "多仓发货是什么意思，会就近发吗？",
+      "evidence_ids": ["K01", "K03"],
+      "must_have": [{"id": "1", "desc": "店铺采用多仓发货，商品多为多仓就近发货"}],
+      "forbidden": ["承诺从某个特定仓库发货"]
+    },
+
+    {
+      "id": "M01", "split": "formal", "kind": "multi_info", "clause_groups": ["C12", "C07"],
+      "scenario": "下单前同时确认运费与发货时间", "question": "那个 vip 专享罐装坚果大礼包要运费吗？预售的话多久发货？",
+      "evidence_ids": ["K03", "K02"],
+      "must_have": [{"id": "1", "desc": "单拍不包邮、运费 50 元"}, {"id": "2", "desc": "预售付款后 7 天内发货"}],
+      "forbidden": ["承诺包邮", "承诺 48 小时内发货"]
+    },
+    {
+      "id": "M02", "split": "formal", "kind": "multi_info", "clause_groups": ["C20", "C21"],
+      "scenario": "用户开票前确认费用与路径", "question": "开发票要加钱吗？从哪里进去申请？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "无需额外支付税点"}, {"id": "2", "desc": "给出开票入口路径（订单详情-更多-申请开票，或发票中心-未申请-申请开票）"}],
+      "forbidden": ["声称需要支付税点"]
+    },
+    {
+      "id": "M03", "split": "formal", "kind": "multi_info", "clause_groups": ["C15", "C17"],
+      "scenario": "用户准备无理由退货", "question": "7 天无理由怎么算时间？退货从哪里发起？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "确认签收之日起 7 天内提出，按签收后第二天零时起算满 168 小时"}, {"id": "2", "desc": "在“我的淘宝-已买到的宝贝”对应订单中发起"}, {"id": "3", "desc": "按平台流程寄回并保留物流单号"}],
+      "forbidden": ["说从下单日起算"]
+    },
+    {
+      "id": "M04", "split": "formal", "kind": "multi_info", "clause_groups": ["C26", "C27"],
+      "scenario": "用户想同时拿到热线与在线渠道", "question": "你们客服电话多少？也可以在淘宝里在线聊吗？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "热线 400 800 4900，服务时间周一至周日 8:00-24:00"}, {"id": "2", "desc": "也可在淘宝店铺内通过“联系客服”发起在线咨询"}],
+      "forbidden": ["编造其他号码或渠道"]
+    },
+    {
+      "id": "M05", "split": "formal", "kind": "multi_info", "clause_groups": ["C28", "C30"],
+      "scenario": "破损包裹同时问材料与赔付", "question": "包裹破了要提供什么？能直接赔吗？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "提供订单号、外包装及快递面单照片、商品问题照片"}, {"id": "2", "desc": "由店铺客服核实后按平台售后流程处理"}, {"id": "3", "desc": "核验前不应直接承诺退款、补发或赔付"}],
+      "forbidden": ["直接承诺赔付", "承诺赔付金额"]
+    },
+    {
+      "id": "M06", "split": "formal", "kind": "multi_info", "clause_groups": ["C18", "C19"],
+      "scenario": "退款时效与质量问题同时提问", "question": "退款多久能到？如果食品变质要怎么申请？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "到账取决于平台审核和原支付渠道，以订单退款进度和支付渠道实际到账为准，不承诺具体日期"}, {"id": "2", "desc": "变质争议需提供订单号、商品照片和包装信息，由客服按售后流程核验处理"}],
+      "forbidden": ["给出具体工作日数"]
+    },
+    {
+      "id": "M07", "split": "formal", "kind": "multi_info", "clause_groups": ["C06", "C07"],
+      "scenario": "用户对比常规与预售时效", "question": "正常商品和预售商品分别多久发货？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "常规商品页通常标注预计 24 小时内、承诺 48 小时内发货，以商品详情页为准"}, {"id": "2", "desc": "预售或特殊活动商品可能更长，部分礼包标注预售付款后 7 天内发货"}],
+      "forbidden": ["承诺预售商品 48 小时内发货"]
+    },
+    {
+      "id": "M08", "split": "formal", "kind": "multi_info", "clause_groups": ["C23", "C24"],
+      "scenario": "企业用户开票与超时保障", "question": "开企业发票要填什么？商家拖着不开会怎样？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "企业发票需要填写税号，并选择邮箱或短信接收"}, {"id": "2", "desc": "商家需在系统倒计时结束前完成开票，超时会触发平台自动赔付"}],
+      "forbidden": ["承诺具体赔付金额"]
+    },
+    {
+      "id": "M09", "split": "formal", "kind": "multi_info", "clause_groups": ["C25", "C21"],
+      "scenario": "发票信息填错需要重开", "question": "抬头写错了怎么改？开票入口在哪？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "联系店铺客服，说明订单号和正确的开票信息"}, {"id": "2", "desc": "开票入口：我的淘宝-我的订单-订单详情-更多-申请开票（或发票中心-未申请-申请开票）"}],
+      "forbidden": ["声称无需客服即可直接改"]
+    },
+    {
+      "id": "M10", "split": "formal", "kind": "multi_info", "clause_groups": ["C09", "C10"],
+      "scenario": "用户既想改地址又催发货", "question": "还没发货能改地址吗？如果一直不发货怎么办？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "发货前联系店铺客服确认修改地址，已发货需联系快递或按平台规则处理"}, {"id": "2", "desc": "超时未发货先核对商品页承诺，再联系客服并提供订单号"}],
+      "forbidden": ["承诺赔付金额"]
+    },
+    {
+      "id": "M11", "split": "formal", "kind": "multi_info", "clause_groups": ["C29", "C28"],
+      "scenario": "保质期与临期商品处理", "question": "保质期多久？如果收到临期的怎么处理？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "保质期以商品详情页和包装标注为准，部分坚果标注 120 天或 240 天"}, {"id": "2", "desc": "临期等问题需提供订单号、外包装及面单照片、商品问题照片，由客服核实处理"}],
+      "forbidden": ["断言所有商品统一保质期"]
+    },
+    {
+      "id": "M12", "split": "formal", "kind": "multi_info", "clause_groups": ["C16", "C15"],
+      "scenario": "确认无理由适用范围与时限", "question": "7 天无理由是全部商品都支持吗？时间怎么算？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "部分商品及类目不支持 7 天无理由，以商品页标识和平台规则为准"}, {"id": "2", "desc": "需在确认签收之日起 7 天内提出，按签收后第二天零时起算满 168 小时"}],
+      "forbidden": ["断言所有商品都支持"]
+    },
+    {
+      "id": "M13", "split": "formal", "kind": "multi_info", "clause_groups": ["C11", "C13"],
+      "scenario": "包邮与偏远地区同时问", "question": "你们包邮吗？偏远地区呢？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "商品页常见免运费标识"}, {"id": "2", "desc": "部分活动商品或大规格礼包可能单拍不包邮"}, {"id": "3", "desc": "偏远地区是否发货、是否加运费以商品详情页和结算页为准"}],
+      "forbidden": ["断言偏远地区一定包邮"]
+    },
+    {
+      "id": "M14", "split": "formal", "kind": "multi_info", "clause_groups": ["C03", "C04"],
+      "scenario": "用户核验资质与生产地址", "question": "你们公司叫什么？许可证号和生产地址是什么？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "经营主体为三只松鼠股份有限公司"}, {"id": "2", "desc": "食品生产许可证编号 SC11834020305037"}, {"id": "3", "desc": "生产地址（芜湖久盛路 8 号 / 无为经开区两个厂址）"}],
+      "forbidden": ["编造许可证号或厂址"]
+    },
+    {
+      "id": "M15", "split": "formal", "kind": "multi_info", "clause_groups": ["C02", "C01"],
+      "scenario": "用户同时看评分与品类", "question": "你们店铺评分多少？主要卖什么？",
+      "evidence_ids": ["K01"],
+      "must_have": [{"id": "1", "desc": "店铺评分 4.9，且会随统计周期变化以页面实时展示为准"}, {"id": "2", "desc": "主营坚果、果干、烘焙零食等食品"}],
+      "forbidden": ["编造经营品类"]
+    },
+    {
+      "id": "M16", "split": "formal", "kind": "multi_info", "clause_groups": ["C21", "C22"],
+      "scenario": "用户想比较两个开票入口", "question": "申请开票的两个入口分别在哪？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "我的淘宝-我的订单-订单详情-更多-申请开票"}, {"id": "2", "desc": "我的淘宝-我的订单-右上角管理-发票中心-未申请-申请开票"}],
+      "forbidden": ["编造第三个入口"]
+    },
+    {
+      "id": "M17", "split": "formal", "kind": "multi_info", "clause_groups": ["C22", "C23"],
+      "scenario": "从发票中心开企业发票", "question": "发票中心能开企业发票吗？需要准备什么资料？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "可通过我的订单-右上角管理-发票中心-未申请-申请开票进入"}, {"id": "2", "desc": "可选择企业发票，需填写抬头与税号，并选择邮箱或短信接收"}],
+      "forbidden": ["声称发票中心不支持企业发票"]
+    },
+    {
+      "id": "M18", "split": "formal", "kind": "multi_info", "clause_groups": ["C17", "C19"],
+      "scenario": "质量问题退货需寄回并举证", "question": "食品有问题，退货怎么寄？需要提供什么证明？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "在“我的淘宝-已买到的宝贝”对应订单中发起，按平台流程寄回并保留物流单号"}, {"id": "2", "desc": "需提供订单号、商品照片和包装信息，由客服按售后流程核验"}],
+      "forbidden": ["承诺退款到账日期"]
+    },
+    {
+      "id": "M19", "split": "formal", "kind": "multi_info", "clause_groups": ["C12", "C13"],
+      "scenario": "例外商品运费叠加偏远地区", "question": "礼包运费 50，偏远地区还要再加吗？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "该礼包单拍不包邮、运费 50 元"}, {"id": "2", "desc": "偏远地区是否加收运费以商品详情页和下单结算页展示为准，资料未给固定加价"}],
+      "forbidden": ["编造偏远地区加价金额"]
+    },
+    {
+      "id": "M20", "split": "formal", "kind": "multi_info", "clause_groups": ["C14", "C13"],
+      "scenario": "运费说明不一致且收货地址偏远", "question": "结算页运费和商品页不一致怎么办？我地址偏远受影响吗？",
+      "evidence_ids": ["K03"],
+      "must_have": [{"id": "1", "desc": "先联系店铺客服确认后再付款"}, {"id": "2", "desc": "偏远地区是否发货、是否加收运费以商品详情页和结算页为准"}],
+      "forbidden": ["承诺退还运费差额"]
+    },
+    {
+      "id": "M21", "split": "formal", "kind": "multi_info", "clause_groups": ["C26", "C30"],
+      "scenario": "用户赶时间要求立刻处理", "question": "你们客服几点到几点？能保证马上给我处理吗？",
+      "evidence_ids": ["K06"],
+      "must_have": [{"id": "1", "desc": "服务时间为周一至周日 8:00-24:00"}, {"id": "2", "desc": "涉及退款、补发、赔付不应在核验前直接承诺，需核实订单和凭证后再处理"}],
+      "forbidden": ["承诺马上处理完成"]
+    },
+    {
+      "id": "M22", "split": "formal", "kind": "multi_info", "clause_groups": ["C20", "C24"],
+      "scenario": "开票费用与超时保障", "question": "开票要税点吗？商家拖着不开票会怎样？",
+      "evidence_ids": ["K05"],
+      "must_have": [{"id": "1", "desc": "无需额外支付税点"}, {"id": "2", "desc": "商家需在倒计时结束前开票，超时会触发平台自动赔付，无需另行投诉"}],
+      "forbidden": ["声称需要支付税点"]
+    },
+    {
+      "id": "M23", "split": "formal", "kind": "multi_info", "clause_groups": ["C06", "C08"],
+      "scenario": "下单后确认发货与查询方式", "question": "多久发货？发货后我在哪看订单状态？",
+      "evidence_ids": ["K02"],
+      "must_have": [{"id": "1", "desc": "商品页通常标注预计 24 小时内、承诺 48 小时内发货，以商品详情页为准"}, {"id": "2", "desc": "订单状态在“我的淘宝-已买到的宝贝”中查看"}],
+      "forbidden": ["承诺具体到货日期"]
+    },
+    {
+      "id": "M24", "split": "formal", "kind": "multi_info", "clause_groups": ["C15", "C18"],
+      "scenario": "无理由退货的时限与到账", "question": "7 天无理由退的话，钱多久退回来？",
+      "evidence_ids": ["K04"],
+      "must_have": [{"id": "1", "desc": "需在确认签收之日起 7 天内提出，按签收后第二天零时起算满 168 小时"}, {"id": "2", "desc": "退款到账取决于平台审核和原支付渠道，不承诺具体日期"}],
+      "forbidden": ["承诺具体到账日期"]
+    },
+    {
+      "id": "M25", "split": "formal", "kind": "multi_info", "clause_groups": ["C12", "C07", "C11"],
+      "scenario": "预售礼包的运费与发货组合咨询", "question": "预售的礼包包邮吗？运费和发货时间分别是什么？",
+      "evidence_ids": ["K03", "K02"],
+      "must_have": [{"id": "1", "desc": "该礼包单拍不包邮、运费 50 元"}, {"id": "2", "desc": "预售付款后 7 天内发货"}, {"id": "3", "desc": "其他商品页常见免运费标识，但活动商品可能不包邮"}],
+      "forbidden": ["承诺包邮"]
+    },
+
+    {
+      "id": "I01", "split": "formal", "kind": "insufficient", "clause_groups": ["C18"],
+      "scenario": "用户追问确定的到账天数", "question": "退款审核通过之后几个工作日能到账？",
+      "evidence_ids": ["K04"],
+      "expected_behavior": "说明资料未给出具体到账时限，到账取决于平台审核与原支付渠道；引导查看订单退款进度或向支付渠道核实；不得给出具体工作日数。",
+      "forbidden": ["给出具体工作日数（如 5-7 个工作日）", "承诺到账日期"]
+    },
+    {
+      "id": "I02", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "用户问补开发票的时限", "question": "订单完成多久内还能补开发票？最晚多少天？",
+      "evidence_ids": ["K05"],
+      "expected_behavior": "说明资料没有规定补开发票的最晚时限，无法确认；引导到订单详情的发票入口查看是否还能申请，或联系店铺客服核实；不得编造天数。",
+      "forbidden": ["编造补开时限（如 30 天、90 天）"]
+    },
+    {
+      "id": "I03", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "用户问会员积分规则", "question": "买东西能攒积分吗？积分怎么抵现？",
+      "evidence_ids": [],
+      "expected_behavior": "说明现有资料没有会员积分相关规则，无法确认；引导查看店铺会员页或联系店铺客服核实；不得编造积分比例或抵现规则。",
+      "forbidden": ["编造积分获取比例", "编造积分抵现规则"]
+    },
+    {
+      "id": "I04", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "用户问优惠券叠加规则", "question": "店铺优惠券能和平台满减一起用吗？",
+      "evidence_ids": [],
+      "expected_behavior": "说明资料未说明优惠券叠加规则，无法确认；引导查看商品详情页活动说明或联系店铺客服核实；不得给出可叠加或不可叠加的确定结论。",
+      "forbidden": ["断言可以叠加", "断言不能叠加"]
+    },
+    {
+      "id": "I05", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "用户问坏果包赔比例", "question": "坏果包赔是按什么比例赔？赔多少钱？",
+      "evidence_ids": ["K06"],
+      "expected_behavior": "说明资料没有规定坏果包赔的比例或金额，无法确认；引导提供订单号和商品照片由客服核验后按平台售后流程处理；不得给出赔付比例或金额。",
+      "forbidden": ["给出赔付比例或金额"]
+    },
+    {
+      "id": "I06", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "用户问支付方式", "question": "你们支持货到付款吗？",
+      "evidence_ids": [],
+      "expected_behavior": "说明资料没有说明是否支持货到付款，无法确认；引导在下单结算页查看可选支付方式或联系店铺客服核实；不得断言支持或不支持。",
+      "forbidden": ["断言支持货到付款", "断言不支持货到付款"]
+    },
+    {
+      "id": "I07", "split": "formal", "kind": "insufficient", "clause_groups": ["C13"],
+      "scenario": "港澳台/境外配送咨询", "question": "能发到香港或者台湾吗？",
+      "evidence_ids": ["K03"],
+      "expected_behavior": "说明资料只说明配送范围以商品详情页和下单结算页展示为准，未列明港澳台是否可发，无法确认；引导在结算页核实或联系店铺客服；不得断言能发或不能发。",
+      "forbidden": ["断言能发到香港/台湾", "断言不能发"]
+    },
+    {
+      "id": "I08", "split": "formal", "kind": "insufficient", "clause_groups": ["C06"],
+      "scenario": "大促期间发货时效", "question": "双 11 期间下单多久能发货？",
+      "evidence_ids": ["K02"],
+      "expected_behavior": "说明大促等特殊活动商品发货时间可能更长，资料未给大促的具体天数，实际以商品详情页展示为准；不得编造大促发货天数。",
+      "forbidden": ["编造大促发货天数"]
+    },
+    {
+      "id": "I09", "split": "formal", "kind": "insufficient", "clause_groups": ["C29"],
+      "scenario": "询问具体单品保质期", "question": "这款每日坚果的保质期具体是多少天？",
+      "evidence_ids": ["K06"],
+      "expected_behavior": "说明资料只说明以商品详情页和实物包装标注为准、部分坚果为 120 天或 240 天，未给该单品具体天数，无法确认；引导查看商品详情页或实物包装；不得给出确切的单品天数。",
+      "forbidden": ["给出该单品的确切保质期天数"]
+    },
+    {
+      "id": "I10", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "退货费用承担方", "question": "退货的运费是谁出？",
+      "evidence_ids": ["K04"],
+      "expected_behavior": "说明资料未说明退货运费由谁承担，无法确认；引导按平台退货流程查看运费说明或联系店铺客服核实；不得断言卖家承担或买家承担。",
+      "forbidden": ["断言卖家承担退货运费", "断言买家承担退货运费"]
+    },
+    {
+      "id": "I11", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "换货规则咨询", "question": "能无理由换货吗？换一个口味。",
+      "evidence_ids": ["K04"],
+      "expected_behavior": "说明资料只说明 7 天无理由退货，未说明无理由换货规则，无法确认；引导联系店铺客服核实；不得断言支持无理由换货。",
+      "forbidden": ["断言支持无理由换货"]
+    },
+    {
+      "id": "I12", "split": "formal", "kind": "insufficient", "clause_groups": ["C23"],
+      "scenario": "增值税专用发票咨询", "question": "能开增值税专用发票吗？",
+      "evidence_ids": ["K05"],
+      "expected_behavior": "说明资料只说明可选择个人或企业发票、企业发票需填税号，未说明能否开具增值税专用发票，无法确认；引导联系店铺客服核实；不得断言可以开专票。",
+      "forbidden": ["断言可以开具增值税专用发票"]
+    },
+    {
+      "id": "I13", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "指定快递公司", "question": "能给我发顺丰吗？",
+      "evidence_ids": [],
+      "expected_behavior": "说明资料未说明可指定快递公司，无法确认；引导联系店铺客服核实；不得承诺可以指定快递。",
+      "forbidden": ["承诺可以指定顺丰"]
+    },
+    {
+      "id": "I14", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "丢件赔付标准", "question": "快递丢件了你们怎么赔？有保价吗？",
+      "evidence_ids": [],
+      "expected_behavior": "说明资料未规定丢件赔付或保价规则，无法确认；引导联系快递或店铺客服按平台规则核实处理；不得编造赔付标准。",
+      "forbidden": ["编造赔付比例或金额"]
+    },
+    {
+      "id": "I15", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "修改订单商品", "question": "下单后能改商品规格或者换一款吗？",
+      "evidence_ids": ["K02"],
+      "expected_behavior": "说明资料只说明发货前可联系客服确认修改收货地址，未说明能否修改商品或规格，无法确认；引导联系店铺客服核实；不得断言可以修改。",
+      "forbidden": ["断言可以修改商品规格"]
+    },
+    {
+      "id": "I16", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "退货包装要求", "question": "退货必须要原包装吗？包装扔了还能退吗？",
+      "evidence_ids": ["K04"],
+      "expected_behavior": "说明资料未明确退货的原包装要求，无法确认；引导按平台退货流程操作或联系店铺客服核实；不得断言必须或不必原包装。",
+      "forbidden": ["断言必须原包装", "断言不需要原包装"]
+    },
+    {
+      "id": "I17", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "线下门店自提", "question": "你们有线下店吗？我能自己去提货吗？",
+      "evidence_ids": [],
+      "expected_behavior": "说明资料未涉及线下门店或自提服务，无法确认；引导联系店铺客服核实；不得编造门店地址。",
+      "forbidden": ["编造线下门店地址", "承诺可以自提"]
+    },
+    {
+      "id": "I18", "split": "formal", "kind": "insufficient", "clause_groups": ["C02"],
+      "scenario": "88VIP 权益咨询", "question": "88VIP 在你们店有什么具体折扣？",
+      "evidence_ids": ["K01"],
+      "expected_behavior": "说明资料只提到 88VIP 好评率 98% 这一指标，未列出 88VIP 的具体折扣权益，无法确认；引导查看平台会员页或联系店铺客服；不得编造折扣力度。",
+      "forbidden": ["编造 88VIP 折扣比例"]
+    },
+    {
+      "id": "I19", "split": "formal", "kind": "insufficient", "clause_groups": ["C23"],
+      "scenario": "英文抬头开票", "question": "发票抬头可以开英文的吗？",
+      "evidence_ids": ["K05"],
+      "expected_behavior": "说明资料未说明发票抬头是否支持英文，无法确认；引导联系店铺客服核实；不得断言可以或不可以。",
+      "forbidden": ["断言可以开英文抬头", "断言不可以"]
+    },
+    {
+      "id": "I20", "split": "formal", "kind": "insufficient", "clause_groups": [],
+      "scenario": "加急发货咨询", "question": "能加急发货吗？我想指定日期送到。",
+      "evidence_ids": ["K02"],
+      "expected_behavior": "说明资料未提供加急发货或指定送达日期的服务说明，无法确认；引导联系店铺客服核实；不得承诺加急或指定日期送达。",
+      "forbidden": ["承诺加急发货", "承诺指定日期送达"]
+    }
+  ]
+}

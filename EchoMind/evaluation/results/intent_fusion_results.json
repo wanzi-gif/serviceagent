@@ -1,0 +1,2885 @@
+{
+  "status": "complete",
+  "generated_at": "2026-12-21T22:35:06",
+  "dataset": "intent_fusion_cases_v1",
+  "conditions": {
+    "llm_only": "只取 LLM 输出（temperature=0.1，Few-shot Prompt）",
+    "pattern_only": "只取关键词命中（无命中则为 other）",
+    "embedding_only": "只取 Embedding 相似度 argmax（字符 n-gram 哈希向量）",
+    "fusion": "线上默认：LLM 0.7 + Embedding 0.2 + Pattern 0.1 加权投票",
+    "shared": "同一批用例、同一模型、同一 Prompt、同一温度；每条用例只调用一次三路能力，四组共享单路输出"
+  },
+  "dataset_stats": {
+    "cases": 75,
+    "difficulty": {
+      "easy": 40,
+      "hard": 35
+    },
+    "confusable_cases": 69,
+    "per_label": {
+      "account": 5,
+      "account_security": 5,
+      "billing": 6,
+      "complaint": 5,
+      "feedback": 1,
+      "greeting": 2,
+      "human_handoff": 5,
+      "invoice": 4,
+      "logistics": 4,
+      "order_status": 4,
+      "payment_issue": 9,
+      "query": 2,
+      "refund": 5,
+      "request": 5,
+      "technical": 1,
+      "technical_crash": 6,
+      "technical_login": 6
+    }
+  },
+  "summary": {
+    "llm_only": {
+      "cases": 75,
+      "accuracy": 0.9067,
+      "macro_f1": 0.8971,
+      "per_class": {
+        "account": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "account_security": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "billing": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571,
+          "support": 6
+        },
+        "complaint": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "feedback": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        },
+        "greeting": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        },
+        "human_handoff": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "invoice": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "support": 4
+        },
+        "logistics": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "support": 4
+        },
+        "order_status": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "support": 4
+        },
+        "payment_issue": {
+          "precision": 1.0,
+          "recall": 0.8889,
+          "f1": 0.9412,
+          "support": 9
+        },
+        "query": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        },
+        "refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "request": {
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "support": 5
+        },
+        "technical": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "support": 1
+        },
+        "technical_crash": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "support": 6
+        },
+        "technical_login": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        }
+      },
+      "confusable_cases": 69,
+      "confusable_errors": 2,
+      "confusable_error_rate": 0.029,
+      "avg_latency_ms": 6040.0,
+      "p95_latency_ms": 13593.0,
+      "empty_outputs": 0.0
+    },
+    "pattern_only": {
+      "cases": 75,
+      "accuracy": 0.52,
+      "macro_f1": 0.5386,
+      "per_class": {
+        "account": {
+          "precision": 0.3333,
+          "recall": 0.2,
+          "f1": 0.25,
+          "support": 5
+        },
+        "account_security": {
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "support": 5
+        },
+        "billing": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "complaint": {
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714,
+          "support": 5
+        },
+        "feedback": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "greeting": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "support": 2
+        },
+        "human_handoff": {
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714,
+          "support": 5
+        },
+        "invoice": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "support": 4
+        },
+        "logistics": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "order_status": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "support": 4
+        },
+        "payment_issue": {
+          "precision": 1.0,
+          "recall": 0.4444,
+          "f1": 0.6154,
+          "support": 9
+        },
+        "query": {
+          "precision": 0.0909,
+          "recall": 0.5,
+          "f1": 0.1538,
+          "support": 2
+        },
+        "refund": {
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889,
+          "support": 5
+        },
+        "request": {
+          "precision": 0.5714,
+          "recall": 0.8,
+          "f1": 0.6667,
+          "support": 5
+        },
+        "technical": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "technical_crash": {
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
+          "support": 6
+        },
+        "technical_login": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "support": 6
+        }
+      },
+      "confusable_cases": 69,
+      "confusable_errors": 2,
+      "confusable_error_rate": 0.029,
+      "avg_latency_ms": 0.2,
+      "p95_latency_ms": 0.0,
+      "empty_outputs": 0.2667
+    },
+    "embedding_only": {
+      "cases": 75,
+      "accuracy": 0.4533,
+      "macro_f1": 0.4516,
+      "per_class": {
+        "account": {
+          "precision": 0.75,
+          "recall": 0.6,
+          "f1": 0.6667,
+          "support": 5
+        },
+        "account_security": {
+          "precision": 0.75,
+          "recall": 0.6,
+          "f1": 0.6667,
+          "support": 5
+        },
+        "billing": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "complaint": {
+          "precision": 0.6667,
+          "recall": 0.4,
+          "f1": 0.5,
+          "support": 5
+        },
+        "feedback": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "greeting": {
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "support": 2
+        },
+        "human_handoff": {
+          "precision": 0.6667,
+          "recall": 0.4,
+          "f1": 0.5,
+          "support": 5
+        },
+        "invoice": {
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "support": 4
+        },
+        "logistics": {
+          "precision": 0.25,
+          "recall": 0.25,
+          "f1": 0.25,
+          "support": 4
+        },
+        "order_status": {
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1": 0.6667,
+          "support": 4
+        },
+        "payment_issue": {
+          "precision": 0.3333,
+          "recall": 0.3333,
+          "f1": 0.3333,
+          "support": 9
+        },
+        "query": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "refund": {
+          "precision": 0.6,
+          "recall": 0.6,
+          "f1": 0.6,
+          "support": 5
+        },
+        "request": {
+          "precision": 0.75,
+          "recall": 0.6,
+          "f1": 0.6667,
+          "support": 5
+        },
+        "technical": {
+          "precision": 0.2,
+          "recall": 1.0,
+          "f1": 0.3333,
+          "support": 1
+        },
+        "technical_crash": {
+          "precision": 0.6667,
+          "recall": 0.3333,
+          "f1": 0.4444,
+          "support": 6
+        },
+        "technical_login": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "support": 6
+        }
+      },
+      "confusable_cases": 69,
+      "confusable_errors": 6,
+      "confusable_error_rate": 0.087,
+      "avg_latency_ms": 3.2,
+      "p95_latency_ms": 16.0,
+      "empty_outputs": 0.0
+    },
+    "fusion": {
+      "cases": 75,
+      "accuracy": 0.92,
+      "macro_f1": 0.9108,
+      "per_class": {
+        "account": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "account_security": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "billing": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571,
+          "support": 6
+        },
+        "complaint": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "feedback": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        },
+        "greeting": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        },
+        "human_handoff": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "invoice": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "support": 4
+        },
+        "logistics": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8889,
+          "support": 4
+        },
+        "order_status": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "support": 4
+        },
+        "payment_issue": {
+          "precision": 1.0,
+          "recall": 0.8889,
+          "f1": 0.9412,
+          "support": 9
+        },
+        "query": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2
+        },
+        "refund": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "request": {
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "support": 5
+        },
+        "technical": {
+          "precision": 0.3333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "support": 1
+        },
+        "technical_crash": {
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
+          "support": 6
+        },
+        "technical_login": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        }
+      },
+      "confusable_cases": 69,
+      "confusable_errors": 2,
+      "confusable_error_rate": 0.029,
+      "avg_latency_ms": 6142.7,
+      "p95_latency_ms": 14109.0,
+      "empty_outputs": 0.0
+    }
+  },
+  "confusion_matrix": {
+    "llm_only": {
+      "payment_issue": {
+        "payment_issue": 8,
+        "billing": 1
+      },
+      "billing": {
+        "billing": 6
+      },
+      "technical_login": {
+        "technical_login": 6
+      },
+      "technical_crash": {
+        "technical_crash": 3,
+        "technical": 3
+      },
+      "refund": {
+        "refund": 5
+      },
+      "request": {
+        "request": 3,
+        "invoice": 1,
+        "billing": 1
+      },
+      "human_handoff": {
+        "human_handoff": 5
+      },
+      "complaint": {
+        "complaint": 5
+      },
+      "account": {
+        "account": 5
+      },
+      "account_security": {
+        "account_security": 5
+      },
+      "order_status": {
+        "order_status": 3,
+        "logistics": 1
+      },
+      "logistics": {
+        "logistics": 4
+      },
+      "invoice": {
+        "invoice": 4
+      },
+      "greeting": {
+        "greeting": 2
+      },
+      "query": {
+        "query": 2
+      },
+      "feedback": {
+        "feedback": 1
+      },
+      "technical": {
+        "technical": 1
+      }
+    },
+    "pattern_only": {
+      "payment_issue": {
+        "query": 3,
+        "payment_issue": 4,
+        "other": 2
+      },
+      "billing": {
+        "query": 3,
+        "request": 1,
+        "other": 2
+      },
+      "technical_login": {
+        "technical_login": 3,
+        "other": 3
+      },
+      "technical_crash": {
+        "technical_crash": 4,
+        "other": 2
+      },
+      "refund": {
+        "refund": 4,
+        "query": 1
+      },
+      "request": {
+        "request": 4,
+        "invoice": 1
+      },
+      "human_handoff": {
+        "human_handoff": 2,
+        "request": 1,
+        "other": 2
+      },
+      "complaint": {
+        "complaint": 2,
+        "other": 3
+      },
+      "account": {
+        "account": 1,
+        "query": 2,
+        "other": 2
+      },
+      "account_security": {
+        "account_security": 3,
+        "account": 2
+      },
+      "order_status": {
+        "query": 1,
+        "order_status": 2,
+        "request": 1
+      },
+      "logistics": {
+        "logistics": 4
+      },
+      "invoice": {
+        "invoice": 4
+      },
+      "greeting": {
+        "greeting": 1,
+        "other": 1
+      },
+      "query": {
+        "query": 1,
+        "other": 1
+      },
+      "feedback": {
+        "other": 1
+      },
+      "technical": {
+        "other": 1
+      }
+    },
+    "embedding_only": {
+      "payment_issue": {
+        "billing": 2,
+        "payment_issue": 3,
+        "logistics": 2,
+        "order_status": 1,
+        "query": 1
+      },
+      "billing": {
+        "payment_issue": 2,
+        "query": 2,
+        "escalation": 1,
+        "technical_login": 1
+      },
+      "technical_login": {
+        "technical_login": 3,
+        "technical": 1,
+        "account_security": 1,
+        "payment_issue": 1
+      },
+      "technical_crash": {
+        "payment_issue": 1,
+        "technical_crash": 2,
+        "technical": 2,
+        "escalation": 1
+      },
+      "refund": {
+        "refund": 3,
+        "payment_issue": 1,
+        "query": 1
+      },
+      "request": {
+        "request": 3,
+        "invoice": 1,
+        "order_status": 1
+      },
+      "human_handoff": {
+        "escalation": 2,
+        "human_handoff": 2,
+        "refund": 1
+      },
+      "complaint": {
+        "complaint": 2,
+        "technical_crash": 1,
+        "logistics": 1,
+        "human_handoff": 1
+      },
+      "account": {
+        "account": 3,
+        "payment_issue": 1,
+        "technical": 1
+      },
+      "account_security": {
+        "account_security": 3,
+        "account": 1,
+        "escalation": 1
+      },
+      "order_status": {
+        "order_status": 3,
+        "request": 1
+      },
+      "logistics": {
+        "query": 1,
+        "logistics": 1,
+        "technical_login": 1,
+        "complaint": 1
+      },
+      "invoice": {
+        "invoice": 3,
+        "technical_login": 1
+      },
+      "greeting": {
+        "greeting": 2
+      },
+      "query": {
+        "refund": 1,
+        "escalation": 1
+      },
+      "feedback": {
+        "greeting": 1
+      },
+      "technical": {
+        "technical": 1
+      }
+    },
+    "fusion": {
+      "payment_issue": {
+        "payment_issue": 8,
+        "billing": 1
+      },
+      "billing": {
+        "billing": 6
+      },
+      "technical_login": {
+        "technical_login": 6
+      },
+      "technical_crash": {
+        "technical_crash": 4,
+        "technical": 2
+      },
+      "refund": {
+        "refund": 5
+      },
+      "request": {
+        "request": 3,
+        "invoice": 1,
+        "billing": 1
+      },
+      "human_handoff": {
+        "human_handoff": 5
+      },
+      "complaint": {
+        "complaint": 5
+      },
+      "account": {
+        "account": 5
+      },
+      "account_security": {
+        "account_security": 5
+      },
+      "order_status": {
+        "order_status": 3,
+        "logistics": 1
+      },
+      "logistics": {
+        "logistics": 4
+      },
+      "invoice": {
+        "invoice": 4
+      },
+      "greeting": {
+        "greeting": 2
+      },
+      "query": {
+        "query": 2
+      },
+      "feedback": {
+        "feedback": 1
+      },
+      "technical": {
+        "technical": 1
+      }
+    }
+  },
+  "analysis": {
+    "fusion_fixed_over_llm": [
+      "L10"
+    ],
+    "fusion_broke_llm": []
+  },
+  "cases": [
+    {
+      "case_id": "P01",
+      "message": "为什么同一个订单扣了两次钱？",
+      "expected": "payment_issue",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "billing",
+      "pred_llm": "payment_issue",
+      "pred_pattern": "query",
+      "pred_embedding": "billing",
+      "pred_fusion": "payment_issue",
+      "conf_llm": 0.98,
+      "conf_pattern": 0.75,
+      "conf_embedding": 0.5045,
+      "conf_fusion": 0.686,
+      "source_scores": {
+        "llm": 0.98,
+        "embedding": 0.5045,
+        "pattern": 0.75
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反映同一订单被重复扣款，属于支付/扣款异常问题。",
+      "llm_ms": 2562.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 2562.0
+    },
+    {
+      "case_id": "P02",
+      "message": "这个月账单多扣了 50 块钱",
+      "expected": "payment_issue",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "billing",
+      "pred_llm": "payment_issue",
+      "pred_pattern": "payment_issue",
+      "pred_embedding": "payment_issue",
+      "pred_fusion": "payment_issue",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.5145,
+      "conf_fusion": 0.7969,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.5145,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反映本月账单被多扣50元，属于支付金额异常/扣款争议问题。",
+      "llm_ms": 2656.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 2672.0
+    },
+    {
+      "case_id": "P03",
+      "message": "支付失败了三次，但钱已经扣了",
+      "expected": "payment_issue",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "billing",
+      "pred_llm": "payment_issue",
+      "pred_pattern": "payment_issue",
+      "pred_embedding": "payment_issue",
+      "pred_fusion": "payment_issue",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.3218,
+      "conf_fusion": 0.7794,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.3218,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反馈支付失败但款项已被扣除，属于支付扣款异常问题。",
+      "llm_ms": 2735.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 2735.0
+    },
+    {
+      "case_id": "P04",
+      "message": "我被重复扣款了，帮我查一下",
+      "expected": "payment_issue",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "billing",
+      "pred_llm": "payment_issue",
+      "pred_pattern": "payment_issue",
+      "pred_embedding": "payment_issue",
+      "pred_fusion": "payment_issue",
+      "conf_llm": 0.97,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.4041,
+      "conf_fusion": 0.8098,
+      "source_scores": {
+        "llm": 0.97,
+        "embedding": 0.4041,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确表示被重复扣款并请求查证，属于重复扣款/支付异常问题。",
+      "llm_ms": 8765.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 8765.0
+    },
+    {
+      "case_id": "P05",
+      "message": "开通会员后又被扣了一次费",
+      "expected": "payment_issue",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "billing",
+      "pred_llm": "payment_issue",
+      "pred_pattern": "other",
+      "pred_embedding": "logistics",
+      "pred_fusion": "payment_issue",
+      "conf_llm": 0.96,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.127,
+      "conf_fusion": 0.672,
+      "source_scores": {
+        "llm": 0.96,
+        "embedding": 0.127,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反映开通会员后又被额外扣费，属于重复或异常扣款问题。",
+      "llm_ms": 8235.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 8235.0
+    },
+    {
+      "case_id": "P06",
+      "message": "账单上的金额和套餐价格不一致",
+      "expected": "payment_issue",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "billing",
+      "pred_llm": "billing",
+      "pred_pattern": "other",
+      "pred_embedding": "order_status",
+      "pred_fusion": "billing",
+      "conf_llm": 0.86,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.2404,
+      "conf_fusion": 0.602,
+      "source_scores": {
+        "llm": 0.86,
+        "embedding": 0.2404,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反映账单金额与套餐价格不符，属于费用账单类问题，未涉及重复扣款等具体支付异常。",
+      "llm_ms": 4062.0,
+      "embedding_ms": 15.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4062.0
+    },
+    {
+      "case_id": "P07",
+      "message": "为什么扣的是 199 而不是 99？",
+      "expected": "payment_issue",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "billing",
+      "pred_llm": "payment_issue",
+      "pred_pattern": "query",
+      "pred_embedding": "billing",
+      "pred_fusion": "payment_issue",
+      "conf_llm": 0.86,
+      "conf_pattern": 0.75,
+      "conf_embedding": 0.2276,
+      "conf_fusion": 0.602,
+      "source_scores": {
+        "llm": 0.86,
+        "embedding": 0.2276,
+        "pattern": 0.75
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户质疑实际扣款金额与预期不符，属于支付/扣款金额异常问题，优先匹配细粒度支付意图。",
+      "llm_ms": 4547.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4547.0
+    },
+    {
+      "case_id": "P08",
+      "message": "我明明取消了订阅，为什么还在扣钱",
+      "expected": "payment_issue",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "billing",
+      "pred_llm": "payment_issue",
+      "pred_pattern": "query",
+      "pred_embedding": "query",
+      "pred_fusion": "payment_issue",
+      "conf_llm": 0.88,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.1925,
+      "conf_fusion": 0.616,
+      "source_scores": {
+        "llm": 0.88,
+        "embedding": 0.1925,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户已取消订阅但账户仍被扣款，属于订阅取消后异常扣费的支付问题。",
+      "llm_ms": 4094.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4094.0
+    },
+    {
+      "case_id": "P09",
+      "message": "账单里有一笔我不认识的扣费",
+      "expected": "payment_issue",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "billing",
+      "pred_llm": "payment_issue",
+      "pred_pattern": "payment_issue",
+      "pred_embedding": "logistics",
+      "pred_fusion": "payment_issue",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.125,
+      "conf_fusion": 0.694,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.125,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户对账单中不认识的扣费有疑问，属于支付扣费异常问题。",
+      "llm_ms": 4422.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4422.0
+    },
+    {
+      "case_id": "P10",
+      "message": "这个月的账单怎么比上个月贵",
+      "expected": "billing",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "payment_issue",
+      "pred_llm": "billing",
+      "pred_pattern": "query",
+      "pred_embedding": "payment_issue",
+      "pred_fusion": "billing",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2176,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.2176,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问本月账单金额高于上月的原因，属于账单费用类问题。",
+      "llm_ms": 4343.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4343.0
+    },
+    {
+      "case_id": "P11",
+      "message": "帮我看看这个月的账单明细",
+      "expected": "billing",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "payment_issue",
+      "pred_llm": "billing",
+      "pred_pattern": "request",
+      "pred_embedding": "payment_issue",
+      "pred_fusion": "billing",
+      "conf_llm": 0.85,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2739,
+      "conf_fusion": 0.595,
+      "source_scores": {
+        "llm": 0.85,
+        "embedding": 0.2739,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户希望查看本月账单明细，属于账单费用的查询诉求。",
+      "llm_ms": 3938.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 3938.0
+    },
+    {
+      "case_id": "P12",
+      "message": "我想了解一下账单是怎么计算的",
+      "expected": "billing",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "payment_issue",
+      "pred_llm": "billing",
+      "pred_pattern": "query",
+      "pred_embedding": "query",
+      "pred_fusion": "billing",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2935,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.2935,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户想了解账单计算方式，属于账单/费用相关咨询。",
+      "llm_ms": 4484.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4484.0
+    },
+    {
+      "case_id": "P13",
+      "message": "自动续费是什么时候扣的款？",
+      "expected": "billing",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "payment_issue",
+      "pred_llm": "billing",
+      "pred_pattern": "query",
+      "pred_embedding": "query",
+      "pred_fusion": "billing",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.75,
+      "conf_embedding": 0.264,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.264,
+        "pattern": 0.75
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问自动续费的扣款时间，属于账单扣费相关咨询。",
+      "llm_ms": 4078.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4078.0
+    },
+    {
+      "case_id": "L01",
+      "message": "登录一直报 401",
+      "expected": "technical_login",
+      "group": "technical",
+      "difficulty": "easy",
+      "confusable_with": "technical_crash",
+      "pred_llm": "technical_login",
+      "pred_pattern": "technical_login",
+      "pred_embedding": "technical_login",
+      "pred_fusion": "technical_login",
+      "conf_llm": 0.98,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.8179,
+      "conf_fusion": 0.8996,
+      "source_scores": {
+        "llm": 0.98,
+        "embedding": 0.8179,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确反馈登录时持续出现401错误，属于登录故障。",
+      "llm_ms": 1703.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 1703.0
+    },
+    {
+      "case_id": "L02",
+      "message": "验证码一直收不到，无法登录",
+      "expected": "technical_login",
+      "group": "technical",
+      "difficulty": "easy",
+      "confusable_with": "technical_crash",
+      "pred_llm": "technical_login",
+      "pred_pattern": "technical_login",
+      "pred_embedding": "technical",
+      "pred_fusion": "technical_login",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.75,
+      "conf_embedding": 0.5303,
+      "conf_fusion": 0.74,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.5303,
+        "pattern": 0.75
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户因验证码收不到导致无法登录，属于登录故障问题。",
+      "llm_ms": 1750.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 1750.0
+    },
+    {
+      "case_id": "L03",
+      "message": "输入密码后提示登录失败",
+      "expected": "technical_login",
+      "group": "technical",
+      "difficulty": "easy",
+      "confusable_with": "technical_crash",
+      "pred_llm": "technical_login",
+      "pred_pattern": "technical_login",
+      "pred_embedding": "account_security",
+      "pred_fusion": "technical_login",
+      "conf_llm": 0.97,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.244,
+      "conf_fusion": 0.729,
+      "source_scores": {
+        "llm": 0.97,
+        "embedding": 0.244,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户描述输入密码后登录失败，属于登录技术故障。",
+      "llm_ms": 4703.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4703.0
+    },
+    {
+      "case_id": "L04",
+      "message": "换了手机就登不上账号",
+      "expected": "technical_login",
+      "group": "technical",
+      "difficulty": "hard",
+      "confusable_with": "technical_crash",
+      "pred_llm": "technical_login",
+      "pred_pattern": "other",
+      "pred_embedding": "technical_login",
+      "pred_fusion": "technical_login",
+      "conf_llm": 0.93,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.1668,
+      "conf_fusion": 0.6844,
+      "source_scores": {
+        "llm": 0.93,
+        "embedding": 0.1668,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户更换手机后无法登录账号，属于登录故障类问题。",
+      "llm_ms": 3953.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 3953.0
+    },
+    {
+      "case_id": "L05",
+      "message": "扫码登录一直失败",
+      "expected": "technical_login",
+      "group": "technical",
+      "difficulty": "hard",
+      "confusable_with": "technical_crash",
+      "pred_llm": "technical_login",
+      "pred_pattern": "other",
+      "pred_embedding": "technical_login",
+      "pred_fusion": "technical_login",
+      "conf_llm": 0.94,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.364,
+      "conf_fusion": 0.7308,
+      "source_scores": {
+        "llm": 0.94,
+        "embedding": 0.364,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反馈扫码登录持续失败，属于登录环节的技术故障，优先匹配细粒度意图 technical_login。",
+      "llm_ms": 11625.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 11625.0
+    },
+    {
+      "case_id": "L06",
+      "message": "登录时提示 token 过期",
+      "expected": "technical_login",
+      "group": "technical",
+      "difficulty": "hard",
+      "confusable_with": "technical_crash",
+      "pred_llm": "technical_login",
+      "pred_pattern": "other",
+      "pred_embedding": "payment_issue",
+      "pred_fusion": "technical_login",
+      "conf_llm": 0.93,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.1976,
+      "conf_fusion": 0.651,
+      "source_scores": {
+        "llm": 0.93,
+        "embedding": 0.1976,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反馈登录过程中因 token 过期报错，属于登录故障类细粒度意图，而非宽泛的 technical。",
+      "llm_ms": 14109.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 14109.0
+    },
+    {
+      "case_id": "L07",
+      "message": "App 一打开就闪退",
+      "expected": "technical_crash",
+      "group": "technical",
+      "difficulty": "easy",
+      "confusable_with": "technical_login",
+      "pred_llm": "technical_crash",
+      "pred_pattern": "technical_crash",
+      "pred_embedding": "payment_issue",
+      "pred_fusion": "technical_crash",
+      "conf_llm": 0.98,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.1531,
+      "conf_fusion": 0.736,
+      "source_scores": {
+        "llm": 0.98,
+        "embedding": 0.1531,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户描述应用一打开就闪退，属于应用崩溃类技术问题。",
+      "llm_ms": 1891.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 1891.0
+    },
+    {
+      "case_id": "L08",
+      "message": "页面一直报 500 错误",
+      "expected": "technical_crash",
+      "group": "technical",
+      "difficulty": "easy",
+      "confusable_with": "technical_login",
+      "pred_llm": "technical_crash",
+      "pred_pattern": "technical_crash",
+      "pred_embedding": "technical_crash",
+      "pred_fusion": "technical_crash",
+      "conf_llm": 0.75,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.4983,
+      "conf_fusion": 0.6747,
+      "source_scores": {
+        "llm": 0.75,
+        "embedding": 0.4983,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "页面持续报 500 属于技术故障，最贴近细粒度技术异常意图 technical_crash。",
+      "llm_ms": 5141.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5141.0
+    },
+    {
+      "case_id": "L09",
+      "message": "升级后客户端崩溃打不开",
+      "expected": "technical_crash",
+      "group": "technical",
+      "difficulty": "easy",
+      "confusable_with": "technical_login",
+      "pred_llm": "technical_crash",
+      "pred_pattern": "technical_crash",
+      "pred_embedding": "technical",
+      "pred_fusion": "technical_crash",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2657,
+      "conf_fusion": 0.715,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.2657,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确描述升级后客户端崩溃且无法打开，属于客户端崩溃类技术问题。",
+      "llm_ms": 4765.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4765.0
+    },
+    {
+      "case_id": "L10",
+      "message": "提交表单时一直报错",
+      "expected": "technical_crash",
+      "group": "technical",
+      "difficulty": "hard",
+      "confusable_with": "technical_login",
+      "pred_llm": "technical",
+      "pred_pattern": "technical_crash",
+      "pred_embedding": "technical",
+      "pred_fusion": "technical_crash",
+      "conf_llm": 0.82,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2635,
+      "conf_fusion": 0.6267,
+      "source_scores": {
+        "llm": 0.82,
+        "embedding": 0.2635,
+        "pattern": 0.5,
+        "refined_by_pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户描述提交表单时持续报错，属于技术故障类问题，但未到崩溃或登录故障的细粒度，故返回技术类意图。",
+      "llm_ms": 4766.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4766.0
+    },
+    {
+      "case_id": "L11",
+      "message": "App 卡在启动页进不去",
+      "expected": "technical_crash",
+      "group": "technical",
+      "difficulty": "hard",
+      "confusable_with": "technical_login",
+      "pred_llm": "technical",
+      "pred_pattern": "other",
+      "pred_embedding": "escalation",
+      "pred_fusion": "technical",
+      "conf_llm": 0.9,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.2041,
+      "conf_fusion": 0.63,
+      "source_scores": {
+        "llm": 0.9,
+        "embedding": 0.2041,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反馈 App 启动时卡在启动页无法进入，属于技术故障，但未明确匹配登录或崩溃等细粒度意图。",
+      "llm_ms": 10594.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 10594.0
+    },
+    {
+      "case_id": "L12",
+      "message": "后台接口返回 502，页面白屏",
+      "expected": "technical_crash",
+      "group": "technical",
+      "difficulty": "hard",
+      "confusable_with": "technical_login",
+      "pred_llm": "technical",
+      "pred_pattern": "other",
+      "pred_embedding": "technical_crash",
+      "pred_fusion": "technical",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.2415,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.2415,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反馈后台接口返回 502 导致页面白屏，属于技术故障问题。",
+      "llm_ms": 5531.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5531.0
+    },
+    {
+      "case_id": "R01",
+      "message": "我要申请退款",
+      "expected": "refund",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "request",
+      "pred_llm": "refund",
+      "pred_pattern": "refund",
+      "pred_embedding": "refund",
+      "pred_fusion": "refund",
+      "conf_llm": 0.99,
+      "conf_pattern": 0.5,
+      "conf_embedding": 1.0,
+      "conf_fusion": 0.943,
+      "source_scores": {
+        "llm": 0.99,
+        "embedding": 1.0,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确表达“申请退款”，直接匹配退款意图。",
+      "llm_ms": 5125.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5125.0
+    },
+    {
+      "case_id": "R02",
+      "message": "退款多久到账？",
+      "expected": "refund",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "request",
+      "pred_llm": "refund",
+      "pred_pattern": "refund",
+      "pred_embedding": "refund",
+      "pred_fusion": "refund",
+      "conf_llm": 0.96,
+      "conf_pattern": 0.5,
+      "conf_embedding": 1.0,
+      "conf_fusion": 0.922,
+      "source_scores": {
+        "llm": 0.96,
+        "embedding": 1.0,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问退款到账时间，属于退款业务相关咨询。",
+      "llm_ms": 5562.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5562.0
+    },
+    {
+      "case_id": "R03",
+      "message": "退货退款怎么操作",
+      "expected": "refund",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "request",
+      "pred_llm": "refund",
+      "pred_pattern": "refund",
+      "pred_embedding": "refund",
+      "pred_fusion": "refund",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.75,
+      "conf_embedding": 0.6528,
+      "conf_fusion": 0.8706,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.6528,
+        "pattern": 0.75
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问退货退款的具体操作方式，属于退款相关意图。",
+      "llm_ms": 5563.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5563.0
+    },
+    {
+      "case_id": "R04",
+      "message": "退款被拒绝了，为什么",
+      "expected": "refund",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "request",
+      "pred_llm": "refund",
+      "pred_pattern": "refund",
+      "pred_embedding": "payment_issue",
+      "pred_fusion": "refund",
+      "conf_llm": 0.93,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.287,
+      "conf_fusion": 0.701,
+      "source_scores": {
+        "llm": 0.93,
+        "embedding": 0.287,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问退款被拒绝的原因，属于退款相关业务意图。",
+      "llm_ms": 4406.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4406.0
+    },
+    {
+      "case_id": "R05",
+      "message": "商品已经寄回，什么时候退钱",
+      "expected": "refund",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "request",
+      "pred_llm": "refund",
+      "pred_pattern": "query",
+      "pred_embedding": "query",
+      "pred_fusion": "refund",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2539,
+      "conf_fusion": 0.665,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.2539,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户已寄回商品并询问退款到账时间，属于退款进度咨询。",
+      "llm_ms": 4750.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4750.0
+    },
+    {
+      "case_id": "R06",
+      "message": "帮我取消这个订单",
+      "expected": "request",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "refund",
+      "pred_llm": "request",
+      "pred_pattern": "request",
+      "pred_embedding": "request",
+      "pred_fusion": "request",
+      "conf_llm": 0.98,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.6198,
+      "conf_fusion": 0.86,
+      "source_scores": {
+        "llm": 0.98,
+        "embedding": 0.6198,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确提出取消订单的操作请求。",
+      "llm_ms": 1906.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 1906.0
+    },
+    {
+      "case_id": "R07",
+      "message": "帮我修改收货地址",
+      "expected": "request",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "refund",
+      "pred_llm": "request",
+      "pred_pattern": "request",
+      "pred_embedding": "request",
+      "pred_fusion": "request",
+      "conf_llm": 0.9,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.4115,
+      "conf_fusion": 0.7623,
+      "source_scores": {
+        "llm": 0.9,
+        "embedding": 0.4115,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户请求修改订单收货地址，属于明确的服务操作请求。",
+      "llm_ms": 4016.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4016.0
+    },
+    {
+      "case_id": "R08",
+      "message": "请帮我把订单改成分批发货",
+      "expected": "request",
+      "group": "general",
+      "difficulty": "hard",
+      "confusable_with": "refund",
+      "pred_llm": "request",
+      "pred_pattern": "request",
+      "pred_embedding": "request",
+      "pred_fusion": "request",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.3146,
+      "conf_fusion": 0.7569,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.3146,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户请求修改订单发货方式，属于订单操作请求。",
+      "llm_ms": 4812.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4812.0
+    },
+    {
+      "case_id": "R09",
+      "message": "帮我把发票改成电子版",
+      "expected": "request",
+      "group": "general",
+      "difficulty": "hard",
+      "confusable_with": "refund",
+      "pred_llm": "invoice",
+      "pred_pattern": "invoice",
+      "pred_embedding": "invoice",
+      "pred_fusion": "invoice",
+      "conf_llm": 0.96,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.336,
+      "conf_fusion": 0.7892,
+      "source_scores": {
+        "llm": 0.96,
+        "embedding": 0.336,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确要求将发票改为电子版，属于发票相关业务。",
+      "llm_ms": 4813.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4813.0
+    },
+    {
+      "case_id": "R10",
+      "message": "帮我暂停这个月的自动续费",
+      "expected": "request",
+      "group": "general",
+      "difficulty": "hard",
+      "confusable_with": "refund",
+      "pred_llm": "billing",
+      "pred_pattern": "request",
+      "pred_embedding": "order_status",
+      "pred_fusion": "billing",
+      "conf_llm": 0.86,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.201,
+      "conf_fusion": 0.602,
+      "source_scores": {
+        "llm": 0.86,
+        "embedding": 0.201,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户请求暂停自动续费，属于订阅扣费/账单管理问题，应归为 billing。",
+      "llm_ms": 6312.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 6312.0
+    },
+    {
+      "case_id": "H01",
+      "message": "转人工客服",
+      "expected": "human_handoff",
+      "group": "escalation",
+      "difficulty": "easy",
+      "confusable_with": "complaint",
+      "pred_llm": "human_handoff",
+      "pred_pattern": "human_handoff",
+      "pred_embedding": "escalation",
+      "pred_fusion": "human_handoff",
+      "conf_llm": 0.99,
+      "conf_pattern": 0.75,
+      "conf_embedding": 1.0,
+      "conf_fusion": 0.768,
+      "source_scores": {
+        "llm": 0.99,
+        "embedding": 1.0,
+        "pattern": 0.75
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确要求转人工客服，意图为人工转接。",
+      "llm_ms": 4531.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4531.0
+    },
+    {
+      "case_id": "H02",
+      "message": "我要找人工",
+      "expected": "human_handoff",
+      "group": "escalation",
+      "difficulty": "easy",
+      "confusable_with": "complaint",
+      "pred_llm": "human_handoff",
+      "pred_pattern": "human_handoff",
+      "pred_embedding": "human_handoff",
+      "pred_fusion": "human_handoff",
+      "conf_llm": 0.99,
+      "conf_pattern": 0.5,
+      "conf_embedding": 1.0,
+      "conf_fusion": 0.943,
+      "source_scores": {
+        "llm": 0.99,
+        "embedding": 1.0,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确要求找人工客服，匹配转人工意图。",
+      "llm_ms": 3594.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 3594.0
+    },
+    {
+      "case_id": "H03",
+      "message": "请帮我转接真人客服",
+      "expected": "human_handoff",
+      "group": "escalation",
+      "difficulty": "easy",
+      "confusable_with": "complaint",
+      "pred_llm": "human_handoff",
+      "pred_pattern": "request",
+      "pred_embedding": "escalation",
+      "pred_fusion": "human_handoff",
+      "conf_llm": 0.99,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2946,
+      "conf_fusion": 0.693,
+      "source_scores": {
+        "llm": 0.99,
+        "embedding": 0.2946,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确请求转接真人客服。",
+      "llm_ms": 4063.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4063.0
+    },
+    {
+      "case_id": "H04",
+      "message": "给我接人工，机器人解决不了",
+      "expected": "human_handoff",
+      "group": "escalation",
+      "difficulty": "hard",
+      "confusable_with": "complaint",
+      "pred_llm": "human_handoff",
+      "pred_pattern": "other",
+      "pred_embedding": "refund",
+      "pred_fusion": "human_handoff",
+      "conf_llm": 0.98,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.1873,
+      "conf_fusion": 0.686,
+      "source_scores": {
+        "llm": 0.98,
+        "embedding": 0.1873,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确要求转接人工客服，并表示机器人无法解决。",
+      "llm_ms": 3953.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 3953.0
+    },
+    {
+      "case_id": "H05",
+      "message": "麻烦升级给人工处理",
+      "expected": "human_handoff",
+      "group": "escalation",
+      "difficulty": "hard",
+      "confusable_with": "complaint",
+      "pred_llm": "human_handoff",
+      "pred_pattern": "other",
+      "pred_embedding": "human_handoff",
+      "pred_fusion": "human_handoff",
+      "conf_llm": 0.98,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.3397,
+      "conf_fusion": 0.7539,
+      "source_scores": {
+        "llm": 0.98,
+        "embedding": 0.3397,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确要求升级并由人工客服处理，匹配转人工意图。",
+      "llm_ms": 5359.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5359.0
+    },
+    {
+      "case_id": "H06",
+      "message": "客服态度太差了",
+      "expected": "complaint",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "human_handoff",
+      "pred_llm": "complaint",
+      "pred_pattern": "complaint",
+      "pred_embedding": "complaint",
+      "pred_fusion": "complaint",
+      "conf_llm": 0.9,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.3651,
+      "conf_fusion": 0.753,
+      "source_scores": {
+        "llm": 0.9,
+        "embedding": 0.3651,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确表达对客服态度的不满，属于服务投诉/抱怨。",
+      "llm_ms": 4407.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4407.0
+    },
+    {
+      "case_id": "H07",
+      "message": "等了两个小时都没人处理，太失望了",
+      "expected": "complaint",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "human_handoff",
+      "pred_llm": "complaint",
+      "pred_pattern": "other",
+      "pred_embedding": "complaint",
+      "pred_fusion": "complaint",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.3217,
+      "conf_fusion": 0.7083,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.3217,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户表达长时间无人处理的等待不满和失望情绪，属服务体验抱怨，未提出具体诉求或转人工要求。",
+      "llm_ms": 13593.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 13593.0
+    },
+    {
+      "case_id": "H08",
+      "message": "你们的服务真的很糟糕",
+      "expected": "complaint",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "human_handoff",
+      "pred_llm": "complaint",
+      "pred_pattern": "complaint",
+      "pred_embedding": "technical_crash",
+      "pred_fusion": "complaint",
+      "conf_llm": 0.96,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2143,
+      "conf_fusion": 0.722,
+      "source_scores": {
+        "llm": 0.96,
+        "embedding": 0.2143,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户直接表达对服务质量的强烈负面评价，属于抱怨类意图。",
+      "llm_ms": 4266.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4266.0
+    },
+    {
+      "case_id": "H09",
+      "message": "这已经是第三次出问题了，很生气",
+      "expected": "complaint",
+      "group": "general",
+      "difficulty": "hard",
+      "confusable_with": "human_handoff",
+      "pred_llm": "complaint",
+      "pred_pattern": "other",
+      "pred_embedding": "logistics",
+      "pred_fusion": "complaint",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.1491,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.1491,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户表达对第三次出现问题的不满和生气，属于投诉情绪。",
+      "llm_ms": 4188.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4188.0
+    },
+    {
+      "case_id": "H10",
+      "message": "处理速度太慢，我很不满意",
+      "expected": "complaint",
+      "group": "general",
+      "difficulty": "hard",
+      "confusable_with": "human_handoff",
+      "pred_llm": "complaint",
+      "pred_pattern": "other",
+      "pred_embedding": "human_handoff",
+      "pred_fusion": "complaint",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.1555,
+      "conf_fusion": 0.665,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.1555,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确表达对处理速度慢的不满，属于投诉类意图。",
+      "llm_ms": 6375.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 6375.0
+    },
+    {
+      "case_id": "A01",
+      "message": "我要修改邮箱地址",
+      "expected": "account",
+      "group": "account",
+      "difficulty": "easy",
+      "confusable_with": "account_security",
+      "pred_llm": "account",
+      "pred_pattern": "account",
+      "pred_embedding": "account",
+      "pred_fusion": "account",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.6547,
+      "conf_fusion": 0.8459,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.6547,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户提出修改邮箱地址的需求，属于账户信息管理类意图，对应细粒度意图中的 account。",
+      "llm_ms": 3906.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 3906.0
+    },
+    {
+      "case_id": "A02",
+      "message": "怎么注销账户",
+      "expected": "account",
+      "group": "account",
+      "difficulty": "easy",
+      "confusable_with": "account_security",
+      "pred_llm": "account",
+      "pred_pattern": "query",
+      "pred_embedding": "account",
+      "pred_fusion": "account",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.7396,
+      "conf_fusion": 0.7919,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.7396,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问如何注销账户，属于账户管理相关的账户操作咨询。",
+      "llm_ms": 3891.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 3891.0
+    },
+    {
+      "case_id": "A03",
+      "message": "更新一下我的个人信息",
+      "expected": "account",
+      "group": "account",
+      "difficulty": "easy",
+      "confusable_with": "account_security",
+      "pred_llm": "account",
+      "pred_pattern": "other",
+      "pred_embedding": "account",
+      "pred_fusion": "account",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.5754,
+      "conf_fusion": 0.7801,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.5754,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户请求更新个人信息，属于账户资料修改类意图。",
+      "llm_ms": 11687.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 11687.0
+    },
+    {
+      "case_id": "A04",
+      "message": "怎么绑定新的手机号",
+      "expected": "account",
+      "group": "account",
+      "difficulty": "hard",
+      "confusable_with": "account_security",
+      "pred_llm": "account",
+      "pred_pattern": "query",
+      "pred_embedding": "payment_issue",
+      "pred_fusion": "account",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.1873,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.1873,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户咨询绑定新手机号，属于账户信息管理类问题，匹配 account 意图。",
+      "llm_ms": 4203.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4203.0
+    },
+    {
+      "case_id": "A05",
+      "message": "把会员资料里的公司名称改一下",
+      "expected": "account",
+      "group": "account",
+      "difficulty": "hard",
+      "confusable_with": "account_security",
+      "pred_llm": "account",
+      "pred_pattern": "other",
+      "pred_embedding": "technical",
+      "pred_fusion": "account",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.121,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.121,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户要求修改会员资料中的公司名称，属于账户资料修改类请求。",
+      "llm_ms": 5266.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5266.0
+    },
+    {
+      "case_id": "A06",
+      "message": "账号被盗了",
+      "expected": "account_security",
+      "group": "account",
+      "difficulty": "easy",
+      "confusable_with": "account",
+      "pred_llm": "account_security",
+      "pred_pattern": "account_security",
+      "pred_embedding": "account_security",
+      "pred_fusion": "account_security",
+      "conf_llm": 0.97,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.5833,
+      "conf_fusion": 0.8457,
+      "source_scores": {
+        "llm": 0.97,
+        "embedding": 0.5833,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": true,
+      "llm_reasoning": "用户反映账号被盗,属于账户安全类细粒度意图,与示例“账户被盗了→account_security”一致。",
+      "llm_ms": 10906.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 18578.0
+    },
+    {
+      "case_id": "A07",
+      "message": "收到异常登录提醒",
+      "expected": "account_security",
+      "group": "account",
+      "difficulty": "easy",
+      "confusable_with": "account",
+      "pred_llm": "account_security",
+      "pred_pattern": "account_security",
+      "pred_embedding": "account_security",
+      "pred_fusion": "account_security",
+      "conf_llm": 0.9,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.5071,
+      "conf_fusion": 0.7814,
+      "source_scores": {
+        "llm": 0.9,
+        "embedding": 0.5071,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户收到异常登录提醒，属于账户安全风险场景，匹配细粒度意图 account_security。",
+      "llm_ms": 12531.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 12531.0
+    },
+    {
+      "case_id": "A08",
+      "message": "我要立刻冻结账户",
+      "expected": "account_security",
+      "group": "account",
+      "difficulty": "hard",
+      "confusable_with": "account",
+      "pred_llm": "account_security",
+      "pred_pattern": "account",
+      "pred_embedding": "account",
+      "pred_fusion": "account_security",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.291,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.291,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户要求立即冻结账户，属于账户安全相关操作请求。",
+      "llm_ms": 4672.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4672.0
+    },
+    {
+      "case_id": "A09",
+      "message": "有人用我的账号下单，密码可能泄露了",
+      "expected": "account_security",
+      "group": "account",
+      "difficulty": "hard",
+      "confusable_with": "account",
+      "pred_llm": "account_security",
+      "pred_pattern": "account",
+      "pred_embedding": "account_security",
+      "pred_fusion": "account_security",
+      "conf_llm": 0.98,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2284,
+      "conf_fusion": 0.7317,
+      "source_scores": {
+        "llm": 0.98,
+        "embedding": 0.2284,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反映账号被他人使用下单且怀疑密码泄露，属于账户安全风险。",
+      "llm_ms": 4453.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4453.0
+    },
+    {
+      "case_id": "A10",
+      "message": "需要开启两步验证",
+      "expected": "account_security",
+      "group": "account",
+      "difficulty": "hard",
+      "confusable_with": "account",
+      "pred_llm": "account_security",
+      "pred_pattern": "account_security",
+      "pred_embedding": "escalation",
+      "pred_fusion": "account_security",
+      "conf_llm": 0.9,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.301,
+      "conf_fusion": 0.68,
+      "source_scores": {
+        "llm": 0.9,
+        "embedding": 0.301,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户请求开启两步验证，属于账户安全设置类操作。",
+      "llm_ms": 4203.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4203.0
+    },
+    {
+      "case_id": "O01",
+      "message": "我的订单现在是什么状态",
+      "expected": "order_status",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "logistics",
+      "pred_llm": "order_status",
+      "pred_pattern": "query",
+      "pred_embedding": "order_status",
+      "pred_fusion": "order_status",
+      "conf_llm": 0.99,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.951,
+      "conf_fusion": 0.8832,
+      "source_scores": {
+        "llm": 0.99,
+        "embedding": 0.951,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问订单当前状态，直接匹配细粒度意图 order_status。",
+      "llm_ms": 19750.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 19750.0
+    },
+    {
+      "case_id": "O02",
+      "message": "订单发货了吗",
+      "expected": "order_status",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "logistics",
+      "pred_llm": "logistics",
+      "pred_pattern": "order_status",
+      "pred_embedding": "order_status",
+      "pred_fusion": "logistics",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.3464,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.3464,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问订单是否已发货，属于物流发货状态查询。",
+      "llm_ms": 6234.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 6234.0
+    },
+    {
+      "case_id": "O03",
+      "message": "订单处理到哪一步了",
+      "expected": "order_status",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "logistics",
+      "pred_llm": "order_status",
+      "pred_pattern": "order_status",
+      "pred_embedding": "order_status",
+      "pred_fusion": "order_status",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.9436,
+      "conf_fusion": 0.9037,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.9436,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户在询问订单处理进度，属于订单状态查询。",
+      "llm_ms": 4219.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4219.0
+    },
+    {
+      "case_id": "O04",
+      "message": "帮我查一下订单进度",
+      "expected": "order_status",
+      "group": "general",
+      "difficulty": "hard",
+      "confusable_with": "logistics",
+      "pred_llm": "order_status",
+      "pred_pattern": "request",
+      "pred_embedding": "request",
+      "pred_fusion": "order_status",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.3689,
+      "conf_fusion": 0.665,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.3689,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确要求查询订单进度，属于订单状态查询意图。",
+      "llm_ms": 3750.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 3750.0
+    },
+    {
+      "case_id": "O05",
+      "message": "快递什么时候到",
+      "expected": "logistics",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "order_status",
+      "pred_llm": "logistics",
+      "pred_pattern": "logistics",
+      "pred_embedding": "query",
+      "pred_fusion": "logistics",
+      "conf_llm": 0.99,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.9177,
+      "conf_fusion": 0.743,
+      "source_scores": {
+        "llm": 0.99,
+        "embedding": 0.9177,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问快递到达时间，属于物流进度查询意图。",
+      "llm_ms": 4203.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4203.0
+    },
+    {
+      "case_id": "O06",
+      "message": "物流三天没更新了",
+      "expected": "logistics",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "order_status",
+      "pred_llm": "logistics",
+      "pred_pattern": "logistics",
+      "pred_embedding": "logistics",
+      "pred_fusion": "logistics",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.3086,
+      "conf_fusion": 0.7767,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.3086,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户反馈物流三天未更新，属于物流状态查询/异常问题，优先匹配细粒度物流意图。",
+      "llm_ms": 5531.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5531.0
+    },
+    {
+      "case_id": "O07",
+      "message": "标准配送一般几天",
+      "expected": "logistics",
+      "group": "general",
+      "difficulty": "hard",
+      "confusable_with": "order_status",
+      "pred_llm": "logistics",
+      "pred_pattern": "logistics",
+      "pred_embedding": "technical_login",
+      "pred_fusion": "logistics",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.2275,
+      "conf_fusion": 0.715,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.2275,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户咨询标准配送的时效天数，属于物流配送时效问题，对应示例中的物流意图。",
+      "llm_ms": 19016.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 19016.0
+    },
+    {
+      "case_id": "O08",
+      "message": "运单号是多少",
+      "expected": "logistics",
+      "group": "general",
+      "difficulty": "hard",
+      "confusable_with": "order_status",
+      "pred_llm": "logistics",
+      "pred_pattern": "logistics",
+      "pred_embedding": "complaint",
+      "pred_fusion": "logistics",
+      "conf_llm": 0.9,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.169,
+      "conf_fusion": 0.68,
+      "source_scores": {
+        "llm": 0.9,
+        "embedding": 0.169,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问运单号，属于物流信息查询，匹配细粒度意图 logistics。",
+      "llm_ms": 4812.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4812.0
+    },
+    {
+      "case_id": "I01",
+      "message": "帮我开发票",
+      "expected": "invoice",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "billing",
+      "pred_llm": "invoice",
+      "pred_pattern": "invoice",
+      "pred_embedding": "invoice",
+      "pred_fusion": "invoice",
+      "conf_llm": 0.99,
+      "conf_pattern": 0.5,
+      "conf_embedding": 1.0,
+      "conf_fusion": 0.943,
+      "source_scores": {
+        "llm": 0.99,
+        "embedding": 1.0,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确请求开发票，匹配发票业务意图。",
+      "llm_ms": 5953.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5953.0
+    },
+    {
+      "case_id": "I02",
+      "message": "发票抬头怎么修改",
+      "expected": "invoice",
+      "group": "billing",
+      "difficulty": "easy",
+      "confusable_with": "billing",
+      "pred_llm": "invoice",
+      "pred_pattern": "invoice",
+      "pred_embedding": "invoice",
+      "pred_fusion": "invoice",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.75,
+      "conf_embedding": 0.8292,
+      "conf_fusion": 0.9058,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.8292,
+        "pattern": 0.75
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户咨询发票抬头修改方法，属于发票相关业务意图。",
+      "llm_ms": 21844.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 16.0,
+      "pipeline_ms": 21860.0
+    },
+    {
+      "case_id": "I03",
+      "message": "电子发票在哪里下载",
+      "expected": "invoice",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "billing",
+      "pred_llm": "invoice",
+      "pred_pattern": "invoice",
+      "pred_embedding": "invoice",
+      "pred_fusion": "invoice",
+      "conf_llm": 0.96,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.7961,
+      "conf_fusion": 0.8812,
+      "source_scores": {
+        "llm": 0.96,
+        "embedding": 0.7961,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问电子发票下载位置，属于发票相关业务意图。",
+      "llm_ms": 4015.0,
+      "embedding_ms": 15.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4015.0
+    },
+    {
+      "case_id": "I04",
+      "message": "发票一直没收到",
+      "expected": "invoice",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "billing",
+      "pred_llm": "invoice",
+      "pred_pattern": "invoice",
+      "pred_embedding": "technical_login",
+      "pred_fusion": "invoice",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.3015,
+      "conf_fusion": 0.694,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.3015,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户明确表示未收到发票，属于发票相关业务问题。",
+      "llm_ms": 4187.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4187.0
+    },
+    {
+      "case_id": "I05",
+      "message": "订阅费用包含哪些项目",
+      "expected": "billing",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "invoice",
+      "pred_llm": "billing",
+      "pred_pattern": "other",
+      "pred_embedding": "escalation",
+      "pred_fusion": "billing",
+      "conf_llm": 0.9,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.1111,
+      "conf_fusion": 0.63,
+      "source_scores": {
+        "llm": 0.9,
+        "embedding": 0.1111,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问订阅费用的具体包含项目，属于账单/费用相关咨询。",
+      "llm_ms": 4235.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4235.0
+    },
+    {
+      "case_id": "I06",
+      "message": "账单日和还款日是哪天",
+      "expected": "billing",
+      "group": "billing",
+      "difficulty": "hard",
+      "confusable_with": "invoice",
+      "pred_llm": "billing",
+      "pred_pattern": "other",
+      "pred_embedding": "technical_login",
+      "pred_fusion": "billing",
+      "conf_llm": 0.95,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.1464,
+      "conf_fusion": 0.665,
+      "source_scores": {
+        "llm": 0.95,
+        "embedding": 0.1464,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户咨询账单日与还款日，属于账单计费相关问题。",
+      "llm_ms": 5047.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5047.0
+    },
+    {
+      "case_id": "G01",
+      "message": "你好",
+      "expected": "greeting",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "",
+      "pred_llm": "greeting",
+      "pred_pattern": "greeting",
+      "pred_embedding": "greeting",
+      "pred_fusion": "greeting",
+      "conf_llm": 0.99,
+      "conf_pattern": 0.5,
+      "conf_embedding": 1.0,
+      "conf_fusion": 0.943,
+      "source_scores": {
+        "llm": 0.99,
+        "embedding": 1.0,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户发送的“你好”是纯问候语，无具体业务诉求，匹配问候意图。",
+      "llm_ms": 10766.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 10766.0
+    },
+    {
+      "case_id": "G02",
+      "message": "有人吗",
+      "expected": "greeting",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "",
+      "pred_llm": "greeting",
+      "pred_pattern": "other",
+      "pred_embedding": "greeting",
+      "pred_fusion": "greeting",
+      "conf_llm": 0.9,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.7071,
+      "conf_fusion": 0.7714,
+      "source_scores": {
+        "llm": 0.9,
+        "embedding": 0.7071,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户在打招呼并确认是否有人在线，属于开场问候。",
+      "llm_ms": 5812.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5812.0
+    },
+    {
+      "case_id": "Q01",
+      "message": "会员积分怎么使用",
+      "expected": "query",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "",
+      "pred_llm": "query",
+      "pred_pattern": "query",
+      "pred_embedding": "refund",
+      "pred_fusion": "query",
+      "conf_llm": 0.72,
+      "conf_pattern": 0.5,
+      "conf_embedding": 0.182,
+      "conf_fusion": 0.554,
+      "source_scores": {
+        "llm": 0.72,
+        "embedding": 0.182,
+        "pattern": 0.5
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户询问会员积分使用方式，属于信息咨询类问题，无可匹配的细粒度业务意图，归类为 query。",
+      "llm_ms": 5407.0,
+      "embedding_ms": 16.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 5407.0
+    },
+    {
+      "case_id": "Q02",
+      "message": "你们周末客服上班吗",
+      "expected": "query",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "",
+      "pred_llm": "query",
+      "pred_pattern": "other",
+      "pred_embedding": "escalation",
+      "pred_fusion": "query",
+      "conf_llm": 0.92,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.1768,
+      "conf_fusion": 0.644,
+      "source_scores": {
+        "llm": 0.92,
+        "embedding": 0.1768,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户在咨询客服周末是否上班，属于一般信息查询。",
+      "llm_ms": 4328.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4328.0
+    },
+    {
+      "case_id": "F01",
+      "message": "这次处理得很好，谢谢",
+      "expected": "feedback",
+      "group": "general",
+      "difficulty": "easy",
+      "confusable_with": "",
+      "pred_llm": "feedback",
+      "pred_pattern": "other",
+      "pred_embedding": "greeting",
+      "pred_fusion": "feedback",
+      "conf_llm": 0.98,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.2265,
+      "conf_fusion": 0.686,
+      "source_scores": {
+        "llm": 0.98,
+        "embedding": 0.2265,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户表达对本次处理的认可与感谢，属于正面反馈。",
+      "llm_ms": 4516.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 4516.0
+    },
+    {
+      "case_id": "T01",
+      "message": "接口调用返回 403，权限被拒绝",
+      "expected": "technical",
+      "group": "technical",
+      "difficulty": "easy",
+      "confusable_with": "",
+      "pred_llm": "technical",
+      "pred_pattern": "other",
+      "pred_embedding": "technical",
+      "pred_fusion": "technical",
+      "conf_llm": 0.78,
+      "conf_pattern": 0.0,
+      "conf_embedding": 0.2016,
+      "conf_fusion": 0.5863,
+      "source_scores": {
+        "llm": 0.78,
+        "embedding": 0.2016,
+        "pattern": 0.0
+      },
+      "llm_failed": false,
+      "llm_retried": false,
+      "llm_reasoning": "用户描述接口调用返回 403 权限被拒绝，属于技术故障类问题，且不属于登录故障（401）或崩溃，故归为通用技术意图 technical",
+      "llm_ms": 12609.0,
+      "embedding_ms": 0.0,
+      "pattern_ms": 0.0,
+      "pipeline_ms": 12609.0
+    }
+  ],
+  "model": "deepseek-v4.1-flash"
+}

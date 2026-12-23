@@ -1,0 +1,242 @@
+{
+  "http_status": 200,
+  "report": {
+    "pass_rate": 1.0,
+    "total": 1,
+    "passed": 1,
+    "avg_scores": {
+      "intent_accuracy": 0.9333
+    },
+    "regressions": [],
+    "recommendations": [
+      "本次已执行的指标均达标，继续保持"
+    ],
+    "dataset_hash": "7e57e3430b51bfa44204312e9678f2d8c9c62d74d4774cf9147b39c513859fa3",
+    "quality_samples": 0,
+    "judge_failures": 0,
+    "grounding_samples": 0,
+    "results": [
+      {
+        "test_id": "intent_recognition",
+        "passed": true,
+        "scores": {
+          "accuracy": 0.9333,
+          "macro_f1": 0.8571
+        },
+        "detail": "准确率 93.3%，Macro-F1 0.857",
+        "metadata": {
+          "total": 15,
+          "correct": 14,
+          "cases": [
+            {
+              "message": "我的订单什么时候到？",
+              "expected": "logistics",
+              "predicted": "logistics",
+              "correct": true,
+              "confidence": 0.6719999999999999,
+              "reasoning": "用户询问订单何时送达，属于物流配送时间查询。"
+            },
+            {
+              "message": "帮我取消订单",
+              "expected": "request",
+              "predicted": "request",
+              "correct": true,
+              "confidence": 0.9359999999999999,
+              "reasoning": "用户明确提出取消订单的操作请求，示例中对应意图为 request。"
+            },
+            {
+              "message": "你们服务太差了！",
+              "expected": "complaint",
+              "predicted": "complaint",
+              "correct": true,
+              "confidence": 0.8840308509457033,
+              "reasoning": "用户直接表达对服务质量的强烈不满，属于投诉类意图。"
+            },
+            {
+              "message": "应用一直报500错误",
+              "expected": "technical_crash",
+              "predicted": "technical_crash",
+              "correct": true,
+              "confidence": 0.644,
+              "reasoning": "用户反馈应用持续报500错误，属于一般技术故障，而非登录或崩溃类特定问题。"
+            },
+            {
+              "message": "为什么扣了两次款？",
+              "expected": "payment_issue",
+              "predicted": "billing",
+              "correct": false,
+              "confidence": 0.8859999999999999,
+              "reasoning": "用户询问为什么扣了两次款，与示例中该消息明确对应 billing 意图。"
+            },
+            {
+              "message": "我要投诉，转人工！",
+              "expected": "human_handoff",
+              "predicted": "human_handoff",
+              "correct": true,
+              "confidence": 0.6940000000000001,
+              "reasoning": "用户明确要求转人工，虽含投诉情绪，但核心诉求是人工客服介入。"
+            },
+            {
+              "message": "你好",
+              "expected": "greeting",
+              "predicted": "greeting",
+              "correct": true,
+              "confidence": 0.9430000000000001,
+              "reasoning": "用户消息“你好”属于典型问候语，匹配 greeting 意图。"
+            },
+            {
+              "message": "修改我的邮箱地址",
+              "expected": "account",
+              "predicted": "account",
+              "correct": true,
+              "confidence": 0.81940576562283,
+              "reasoning": "用户请求修改邮箱地址，属于账户资料变更。"
+            },
+            {
+              "message": "帮我开发票",
+              "expected": "invoice",
+              "predicted": "invoice",
+              "correct": true,
+              "confidence": 0.9430000000000001,
+              "reasoning": "用户明确请求开具发票，直接匹配细粒度意图 invoice。"
+            },
+            {
+              "message": "退款多久到账？",
+              "expected": "refund",
+              "predicted": "refund",
+              "correct": true,
+              "confidence": 0.922,
+              "reasoning": "用户询问退款到账时间，直接属于退款业务场景。"
+            },
+            {
+              "message": "登录一直报401",
+              "expected": "technical_login",
+              "predicted": "technical_login",
+              "correct": true,
+              "confidence": 0.9430000000000001,
+              "reasoning": "用户明确反馈登录持续返回401，匹配登录故障的细粒度意图。"
+            },
+            {
+              "message": "物流一直没有更新",
+              "expected": "logistics",
+              "predicted": "logistics",
+              "correct": true,
+              "confidence": 0.8174426799696737,
+              "reasoning": "用户询问物流信息未更新，属于物流状态类细粒度意图。"
+            },
+            {
+              "message": "我的账号出现了异常登录",
+              "expected": "account_security",
+              "predicted": "account_security",
+              "correct": true,
+              "confidence": 0.8265900072948533,
+              "reasoning": "用户反馈账号出现异常登录，属于账号安全问题，优先匹配 account_security。"
+            },
+            {
+              "message": "你们这次处理很好，谢谢",
+              "expected": "feedback",
+              "predicted": "feedback",
+              "correct": true,
+              "confidence": 0.6859999999999999,
+              "reasoning": "用户表达对处理结果的满意和感谢，属于正面反馈。"
+            },
+            {
+              "message": "那退款呢？",
+              "expected": "refund",
+              "predicted": "refund",
+              "correct": true,
+              "confidence": 0.812696498884737,
+              "reasoning": "用户在售后语境下明确询问退款相关事项，匹配细粒度退款意图。"
+            }
+          ],
+          "per_class": {
+            "account": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "account_security": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "billing": {
+              "precision": 0.0,
+              "recall": 0,
+              "f1": 0,
+              "support": 0
+            },
+            "complaint": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "feedback": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "greeting": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "human_handoff": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "invoice": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "logistics": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2
+            },
+            "payment_issue": {
+              "precision": 0,
+              "recall": 0.0,
+              "f1": 0,
+              "support": 1
+            },
+            "refund": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2
+            },
+            "request": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "technical_crash": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "technical_login": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            }
+          }
+        }
+      }
+    ]
+  }
+}

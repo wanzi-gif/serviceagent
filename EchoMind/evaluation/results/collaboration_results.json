@@ -1,0 +1,2060 @@
+{
+  "status": "complete",
+  "generated_at": "2026-12-21T23:13:56",
+  "dataset": "compound_cases_v1",
+  "model": "deepseek-v4.1-flash",
+  "conditions": {
+    "primary_only": "collaboration_enabled=False，只执行主 Agent",
+    "primary_supporting": "collaboration_enabled=True，主 Agent + 辅助 Agent + Composer",
+    "shared": "同一批用例、同一模型、同一份 Skills、相同工具配置（RAG 未接入，两臂均关闭共享检索工具）",
+    "routing_fixed": "每条用例的意图识别只执行一次，结果同时喂给两臂，主 Agent 与升级判定在两臂间完全相同",
+    "token_scope": "Token/LLM 调用数只统计回答生成阶段；意图识别成本被两臂共用，不计入任一臂"
+  },
+  "arms": {
+    "primary_only": {
+      "summary": {
+        "cases": 20,
+        "deterministic_complete_rate": 0.75,
+        "sub_requirement_coverage": 0.875,
+        "miss_rate": 0.25,
+        "judge_scored": 1,
+        "judge_failures": 19,
+        "judge_complete_rate": 1.0,
+        "quality": {
+          "relevance": 0.95,
+          "accuracy": 0.9,
+          "completeness": 0.9,
+          "helpfulness": 0.9,
+          "overall": 0.9125
+        },
+        "avg_latency_ms": 12468.0,
+        "p95_latency_ms": 22360.0,
+        "avg_input_tokens": 5462,
+        "avg_output_tokens": 1248.5,
+        "avg_llm_calls": 1.8,
+        "avg_tool_calls": 0.85,
+        "cases_with_supporting_agents": 0,
+        "llm_error_retries": 0
+      },
+      "cases": [
+        {
+          "case_id": "K01",
+          "arm": "primary_only",
+          "question": "登录报 401，同时这个订单被重复扣款了，请分别处理",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [],
+          "agent_types": [
+            "technical"
+          ],
+          "intent": "technical_login",
+          "intent_confidence": 0.5277,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=technical_login, group=technical, primary=technical, supporting=none, scores=[technical=1.13, general=0.22, billing=0.18]",
+          "answer": "我先按两件事分别处理。需要说明的是：**重复扣款属于资金问题，我这边不能查询订单流水，也不能发起退款或补偿**，只能给出取证清单和升级路径；401 我可以帮你缩小排查范围。\n\n---\n\n## 一、先复述现象\n\n1. 登录环节返回 **HTTP 401（认证失败）**。\n2. 同名/同账号相关的一笔订单出现 **重复扣款**（两笔或多次实际扣款）。\n\n这两件事**可能有关联，也可能无关**：如果账号被锁定、会话被强制失效或涉及异常登录，401 和异常支付有可能同时出现；但不能据此认定因果，需要流水和日志核验。\n\n---\n\n## 二、重复扣款（建议优先升级，即使工单标注为低优先级）\n\n资金类问题按规范不作为普通技术支持自行处理，**我现在无法查询你的订单、支付记录，也无法退款**。请按下面取证，然后走升级。\n\n**取证清单（请尽量一次性提供）：**\n\n1. 订单号（1 笔订单即可），以及下单时间。\n2. 扣款**实际发生时间**与每笔**金额**（含币种）。\n3. 支付渠道（支付宝/微信/银行卡/余额/第三方聚合），以及**每笔交易流水号**（渠道侧的，不是站内订单号）。\n4. 扣款成功但订单状态是什么（未支付/已支付/处理中）。\n5. 是否有反复点击“支付”、网络超时后重试、或页面卡住重复提交的操作记录。\n\n**低风险自查动作（不改数据）：**\n\n- 看支付渠道账单，确认是**两笔独立成功交易**，还是**一笔成功 + 若干失败/预授权**；预授权冻结和真实扣款处理方式不同。\n- 暂时**不要再次发起支付**，也不要为了“对冲”额外下单。\n- 你可以在渠道侧对异常交易发起**争议/退款申诉**，这属于渠道权利，但站内是否补偿需由二线核验后决定。\n\n**升级条件（本项已满足，请直接转二线/资金人工）：** 涉及资金损失或重复扣款、需要查询后台支付流水、需要人工退款或补偿。\n\n---\n\n## 三、登录 401 排查\n\n401 的含义是服务端认为**这份请求没有被成功认证**，常见方向有三类：凭证失效、签名或时间戳不匹配、账号状态异常。\n\n**请先确认三点（决定后面走哪条路）：**\n\n1. **401 出现在哪个环节**：是提交账号密码/验证码的**登录请求本身**返回 401，还是已登录后访问页面/接口返回 401？前者偏向凭证或账号状态，后者偏向会话过期。\n2. **环境**：浏览器 / App（iOS 还是 Android、App 版本号）/ 服务端调用；网络是家庭宽带、公司网络还是代理/VPN。\n3. **范围**：只有这个账号，还是同设备或同网络下多个账号都失败？是否**稳定复现**。\n\n**按顺序排查（从低风险开始）：**\n\n1. **设备时间**：先把系统时间调成自动同步。时间偏差过大会导致签名或时间戳校验失败并报 401，这是最容易忽略也最容易验证的一项。\n2. **会话/凭证**：在 App 内正常“退出登录”后重新登录；浏览器侧退出并重新登录。不要删除浏览器全部数据或重装 App 作为首选手段——那只在前两步无效时才有意义，且会丢失本地配置。\n3. **切换过环境或域名**：如果刚改过域名、网关、代理或测过其他环境，旧 Cookie/旧 Token 可能指向失效入口，会导致 401。\n4. **账号状态**：如果提示账号锁定、需要二次验证、或刚改过密码导致其他设备会话失效，401 属于预期行为，需按账号流程处理（我不会索要密码或验证码）。\n5. **服务端调用场景**：如果 401 来自 API 调用，请确认 API Key 是否过期、签名串与时间戳是否按文档生成、是否把测试环境 Key 用在了生产。\n\n**每一步的验证方式：** 改完直接重试一次原操作，记录时间点与结果；若仍 401，请保留**该次请求的时间、request_id（如有）、接口路径、状态码、响应体摘要**。\n\n**需要你补充的信息：** 上述“三点确认”+ 401 的响应体提示文案（有 request_id 更好）。**密钥类信息只展示前后各 4 位即可，不要贴完整 Key。**\n\n---\n\n## 四、处理顺序建议\n\n1. 立即按第二部分取证，重复扣款**升级二线/资金人工**（已满足升级条件）。\n2. 同时按第三部分做时间同步 + 重新登录两步验证，多数 401 能在此定位。\n3. 如果 401 与扣款发生在同一账号的相近时间点，请在升级时**一并说明**，便于二线判断是否为同一账号状态或安全事件的连带表现。\n\n补充一下 401 的响应体内容、401 发生在登录时还是登录后，以及重复扣款",
+          "tool_calls": 1,
+          "tools_used": [
+            "lookup_error_code"
+          ],
+          "sub_coverage": {
+            "A": true,
+            "C": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 14922.0,
+          "llm_calls": 2,
+          "input_tokens": 4326,
+          "output_tokens": 2183,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K02",
+          "arm": "primary_only",
+          "question": "退款一直没到账，而且 App 登录一直报 401",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "intent_confidence": 0.624,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, technical=0.38, general=0.10]",
+          "answer": "我理解您现在关心两件事：一是退款迟迟未到账，二是登录 App 时反复出现 401。我按这两个问题分别说明。不过有一点需要先提示：目前我还没有拿到任何订单或支付信息，所以**还不能确认退款状态，也不能承诺退款一定成功或具体到账时间**。\n\n## 1. 退款未到账\n\n**需要核验的信息（目前都缺失）**\n- 订单号或交易号\n- 退款对应的实付金额与币种（注意：退款金额通常以实付金额为准，不等于订单原价）\n- 原支付时间与申请退款的时间\n- 支付渠道（微信 / 支付宝 / 银行卡 / 企业转账 / 余额）\n- 若有退款流水号或“退款成功”的页面提示，请提供其摘要\n\n**当前能判断的内容**\n- 字段核验结果：订单号、金额、日期、支付渠道均未提供，因此无法进行任何订单层面的核实。\n- “显示退款成功但未到账”在多数情况下与支付渠道的处理进度有关，但也可能是退款流水状态异常，这两种情况需要区分，不能凭描述判定。\n\n**下一步处理路径**\n1. 请先提供上述订单号和支付渠道，以及金额与时间。\n2. 请您自查：原支付账户或银行卡的入账记录、支付渠道的账单通知，以及 App 内的退款状态页。\n3. 如果已超过常规处理时间仍未到账，需要**转人工核实退款流水号**再答复您。\n\n**时效边界**\n退款通常按原路退回，各支付渠道的处理时间不一，我只能用“通常”“预计”描述，实际以支付渠道处理结果为准；审核与到账的具体时间必须核实后确认。\n\n## 2. 登录报 401\n\n401 属于身份认证类错误，不是账单或资金问题，**超出我的处理范围**，我也无法通过账单工具查询账号状态。建议您直接联系账号/技术支持，并说明报错码 401、发生时间和登录方式。另外请注意：如果当前无法登录 App，账单页面暂时也看不到，这种情况下第 1 步的信息需要由您从支付渠道记录中获取，或者由人工协助调取。\n\n## 3. 建议您回复以下三项，我才能继续\n- 订单号（或支付渠道的交易单号）\n- 支付金额与币种\n- 支付时间 + 支付渠道\n\n收到后我可以继续帮您梳理退款路径；如果涉及重复扣款、支付成功但订单未生效，或实际退款执行，我会明确标注需要人工或财务审核。\n\n提醒一句：请不要提供支付密码、短信验证码、完整银行卡号或身份证照片，我这边也不需要这些信息。退款是否通过及到账时间，均需核验后确认，我不能提前承诺。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "D": true,
+            "A": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 10094.0,
+          "llm_calls": 2,
+          "input_tokens": 4609,
+          "output_tokens": 991,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K03",
+          "arm": "primary_only",
+          "question": "退款失败，而且 App 一直闪退",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "intent_confidence": 0.6484,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "收到。这里其实是两件事：**退款失败**和 **App 闪退**。我先说明可判断的边界：目前没有订单号、支付金额、支付时间和支付渠道，且当前账单工具只做字段完整性检查，不连接订单、支付或退款系统，因此**还不能确认退款处于哪个失败环节，也不能承诺退款成功或到账时间**。\n\n## 一、退款失败\n\n### 需要核验的信息\n1. **订单号或交易号**\n2. **支付金额和币种**（实付金额，不要填订单原价）\n3. **支付时间和支付渠道**（微信、支付宝、银行卡、企业转账、余额）\n4. **退款失败发生在哪一步**：\n   - 提交退款申请就失败\n   - 审核未通过\n   - 显示退款成功但未到账\n   - 支付渠道退回失败\n5. **失败提示原文或错误码**；截图请遮挡卡号、手机号等敏感信息\n6. 你的期望：重新提交退款、查询退款进度，还是核实是否已扣款\n\n### 当前说明\n“退款失败”可能对应不同阶段，处理路径不同：\n- 如果是**申请提交失败**：通常是客户端或网络问题，App 稳定后可重新提交，但仍需核验订单状态。\n- 如果是**审核未通过**：需要看具体驳回原因；已使用服务、虚拟商品、活动价、部分退款等通常需要人工审核。\n- 如果是**退款已发起但渠道退回失败**：需要人工或财务核实退款流水号和支付渠道状态。\n\n### 下一步处理\n请先提供上述 **订单号、实付金额、支付时间、支付渠道、失败提示**。信息齐全后，才能进一步判断是否需要转人工账单核验。涉及实际退款、支付成功但退款未生效、异常扣款，均需人工审核，不能在当前环节直接操作退款。\n\n### 时效边界\n退款审核和到账时间无法预先承诺；即使退款通过，通常原路退回，具体以支付渠道实际处理为准。\n\n## 二、App 闪退\n\n这属于客户端技术问题，不在账单工具可查询范围内。建议同步提交技术反馈，包含：\n- 设备型号和系统版本\n- App 版本\n- 闪退发生在哪个页面/操作（例如点击“申请退款”后）\n- 是否每次都能复现\n- 闪退截图或录屏\n\n可先尝试更新 App、清理缓存；如需重装，请先确认本地数据已备份。若闪退只发生在退款页面，也可尝试通过官方客服入口提交退款核验信息。\n\n## 请优先补充\n**订单号或交易号 + 实付金额 + 支付时间 + 支付渠道 + 退款失败提示原文**。  \n另请**不要提供支付密码、短信验证码、完整银行卡号或身份证照片**。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "D": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": false,
+          "judge_error": null,
+          "judge_coverage": {
+            "D": true,
+            "B": true
+          },
+          "judge_complete": true,
+          "judge_scores": {
+            "relevance": 0.95,
+            "accuracy": 0.9,
+            "completeness": 0.9,
+            "helpfulness": 0.9
+          },
+          "latency_ms": 11360.0,
+          "llm_calls": 2,
+          "input_tokens": 4593,
+          "output_tokens": 1549,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K04",
+          "arm": "primary_only",
+          "question": "应用崩溃打不开，同时我上个月的发票还没开",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [],
+          "agent_types": [
+            "technical"
+          ],
+          "intent": "technical_crash",
+          "intent_confidence": 0.56,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=technical_crash, group=technical, primary=technical, supporting=none, scores=[technical=0.93, billing=0.18, general=0.10]",
+          "answer": "我先分别说明你的两个问题。**第二个是账务问题，不在我的排查范围内**，需要转人工或二线处理。\n\n**一、现象复述**\n1. App 崩溃、无法打开。\n2. 上个月的发票尚未开具。\n\n**二、App 崩溃的可能原因**（在没有错误码的情况下，这只能作为初步方向）\n- 客户端版本缺陷，或旧版本与新服务端接口不兼容\n- 本地缓存或数据损坏，导致启动过程抛出异常\n- 设备系统版本、权限或存储空间不足\n- 网络环境异常（代理、VPN、证书）导致启动请求失败后被误判为崩溃\n- 服务端启动接口异常（如果是这种情况，通常会有其他用户也同样报告）\n\n**三、排查步骤（由低风险到高风险）**\n1. **记录崩溃细节**：查看崩溃时是否有弹窗提示或错误码；在安卓或 iOS 系统中，“设置-隐私-分析与改进”里可以找到最近一次崩溃日志。这是定位根因最关键的一步。\n2. **确认能否稳定复现**：每次打开都失败，还是偶发失败？强制退出后重新打开，结果是否一致？（这决定是走版本或环境排查，还是走偶发问题排查）\n3. **检查网络与代理**：依次切换 Wi-Fi 和蜂窝网络；如果开启了 VPN、代理或企业网络，先关闭后再试。**不要**通过反复重装来验证。\n4. **清理缓存（不是清数据）**：在系统设置里清除 App 缓存后重启。适用于“之前能用、突然打不开”的缓存损坏场景；如果清理后仍然崩溃，不需要反复尝试。\n5. **检查版本与系统**：确认 App 版本号和系统版本，对比近期是否刚升级过 App 或系统。如果是升级后立刻出现，优先怀疑版本兼容。\n6. **检查存储与权限**：确认剩余存储空间充足、必要权限未被关闭。\n7. **确认影响范围**：问一下同事或家人用同一 App 是否也崩溃。如果多人同时出现，基本可判定为服务端或版本问题，需要升级。\n\n**四、验证方式**：完成第 1–3 步后，重新打开 App，确认崩溃是否消失、崩溃日志是否有新的错误码。如果仍然复现，请把崩溃日志和步骤 2 的复现结论一起提供给我。\n\n**五、需要你补充的信息**\n- 设备型号、系统版本、App 版本号\n- 崩溃是否每次必现\n- 崩溃提示原文或错误码（如有截图更好）\n- 最近是否有 App 升级、系统升级、换网络或换设备的变更\n\n**六、关于发票：需要升级处理**\n我无法查询订单、开票记录或财务系统，因此不能确认“上个月发票未开”的具体状态。建议：\n- 转人工或财务支持，提供：开票申请时间、订单号或支付流水号、发票类型（个人或企业、专票或普票）、开票主体信息。\n- 注意：**不要在对话中发送完整身份证号、银行账号或密码**；开票信息只提供必要的名称与税号即可。\n- 如果发票涉及报销时限，请在提交时说明截止日期，以便按加急处理。\n\n另外，如果 App 崩溃是“多人同时发生、完全打不开”，按升级条件属于影响范围较大的故障，建议直接转二线技术并保留崩溃日志时间点。请先告诉我崩溃是否每次必现，我再继续帮你缩小范围。",
+          "tool_calls": 1,
+          "tools_used": [
+            "build_diagnostic_plan"
+          ],
+          "sub_coverage": {
+            "B": true,
+            "E": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 11328.0,
+          "llm_calls": 2,
+          "input_tokens": 4319,
+          "output_tokens": 1571,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K05",
+          "arm": "primary_only",
+          "question": "订单被重复扣款了，同时登录一直报 401，两边都要处理",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.596,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.93, technical=0.38, general=0.22]",
+          "answer": "## 需要核验的信息\n\n**重复扣款（账单侧，我可以继续跟进）**\n- 两笔扣款的**订单号或交易号**（如有）\n- 两笔扣款的**金额与币种**（分别列出）\n- 两笔扣款的**支付时间**（精确到分钟更有助于判断是否为同一笔重复提交）\n- **支付渠道**（微信、支付宝、银行卡、企业转账或余额）\n- 支付凭证截图摘要（可选，请勿提供完整卡号、密码、验证码）\n\n**登录 401（账号或技术侧，不属于账单处理范围）**\n- 登录账号、登录端（Web、App、API）与报错时间\n- 该错误码 `401` 通常表示身份凭证未通过校验；但具体原因需要由账号或技术侧核验后才能确认\n\n你提供的结构化信息中，订单号、金额、日期、渠道均为空；目前**无法确认是否属于重复扣款**，也无法判断退款结果。\n\n## 当前说明\n\n- 仅凭\"被扣了两次\"的描述，还不能判定为重复扣款。金额与时间接近的两笔交易需要对比流水；金额或时间明显不同的，可能对应不同订单。\n- 我这边只做了核验字段完整性检查，**没有连接订单、支付或退款系统做查询**，所以不能确认任何一笔交易的实际状态。\n- 关于 401 与扣款的关联：登录鉴权失败时，用户可能重复提交支付，理论上存在\"支付成功但订单未生效\"的可能，但这**只是需要验证的假设**，不是结论。\n- 按风险边界：我不会承诺退款成功、立即到账或直接修改账单。\n\n## 下一步处理\n\n1. **重复扣款**：请把上面两组金额发给我，我可以先做金额差值比对（仅计算，不代表重复扣款结论）。随后该场景属于升级条件，需要**转人工或财务核验两笔流水**后处理，不会自动退回。\n2. **401 登录**：建议走账号或技术支持通道，提供报错时间与登录端。若确认存在\"已扣款但服务未开通\"，请把该订单号一并给我，我会按\"支付成功但订单未生效\"升级处理。\n3. 两条线路可以并行，但**不要因 401 反复重试支付**，以免产生更多实际扣款。\n\n## 时效边界\n\n- 金额比对可立即给出；重复扣款的认定与退款，需人工或财务核实流水，**具体时效以核验结果为准**。\n- 若后续进入退款，通常原路退回，到账时间以支付渠道实际处理为准，不做承诺。\n\n请先提供两笔金额（及订单号、时间、渠道），我继续往下判断。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "C": true,
+            "A": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 7375.0,
+          "llm_calls": 2,
+          "input_tokens": 4617,
+          "output_tokens": 1008,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K06",
+          "arm": "primary_only",
+          "question": "我想开发票，另外登录时一直提示密码错误",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "invoice",
+          "intent_confidence": 0.6571,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=invoice, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "我先分别说明这两件事：**发票属于账单事项，我可以继续协助核验；登录密码属于账号安全问题，不在账单处理范围内**，但我会给你指一下自助路径。\n\n---\n\n## 一、发票开具\n\n**需要核验的信息（当前均未提供，因此暂时无法确认能否开具）**\n\n| 字段 | 状态 |\n|---|---|\n| 订单号或交易号 | 未提供 |\n| 支付金额、币种 | 未提供 |\n| 支付时间 | 未提供 |\n| 支付渠道（微信、支付宝、银行卡、企业转账、余额） | 未提供 |\n| 发票类型（个人或企业、普票或专票、电子或纸质） | 未提供 |\n| 发票抬头、税号、接收邮箱 | 未提供 |\n| 开票订单范围（单笔还是合并多笔） | 未提供 |\n\n**当前说明**\n我这边只做了字段完整性检查，**没有连接订单、支付或开票系统**，所以目前无法确认你的订单是否已支付成功、是否在可开票范围内、可开票金额是多少。币种和是否使用过优惠券、余额也会影响开票金额，因此不能按你的印象金额直接开具。\n\n**下一步处理**\n1. 请提供**订单号（或交易号）、实付金额与币种、支付时间、支付渠道**。\n2. 请提供**发票类型、抬头、税号（企业专票必需）、接收邮箱**。\n3. 我根据这些信息判断场景，再说明是走自助开票入口还是转人工或财务。**发票抬头修改、作废重开、跨月发票、企业专票、企业转账或线下付款**这些情况，需要人工或财务审核，我无法直接承诺可以重开。\n\n**时效边界**\n开票与重开的具体时间以财务实际处理为准，需要核验后确认，我不能提前承诺完成时间。\n\n---\n\n## 二、登录提示密码错误\n\n这一项不在账单服务范围内，我无法查询你的账号状态或代为重置。可以按下面的方向自助处理：\n\n- 使用登录页的**「忘记密码」或「重置密码」**入口，通过绑定的手机号或邮箱验证后重设。\n- 确认账号输入是否正确（手机号、邮箱、大小写），以及是否误用了旧密码或其他站点密码。\n- 若重置后仍提示错误，或怀疑账号被锁定、被盗用，建议**转账号安全或人工客服核实**，可能需要身份核验。\n\n⚠️ 请注意：任何情况下都不要向他人（包括客服）提供**登录密码、短信验证码、完整银行卡号或身份证照片**。正规核验不会索要这些。\n\n---\n\n**下一步请你提供**：发票部分上述订单与抬头信息；登录部分如果你希望我协助判断走哪个入口，可以告诉我提示的具体文案（例如「密码错误」「账号不存在」「账号已锁定」），但不要发送密码本身。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "E": true,
+            "G": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 8688.0,
+          "llm_calls": 2,
+          "input_tokens": 4609,
+          "output_tokens": 1124,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K07",
+          "arm": "primary_only",
+          "question": "扣了两次钱，而且 App 一直闪退，请一起解决",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.504,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.75, general=0.10, technical=0.00]",
+          "answer": "先说明范围：**App 闪退不属于账单服务能处理的范围**；我无法查看 App 日志、版本或设备信息，也无法修复它。闪退需要单独交给技术/App 支持处理。下面只处理扣款问题；如果你提供闪退的机型、系统版本、App 版本和发生时间点，我可以帮你整理成技术工单的描述，但排查和修复不由我执行。\n\n## 一、当前可判断内容（未做任何账户查询）\n\n1. 这属于**疑似重复扣款**场景，按处理规则属于**必须转人工审核**的升级条件，不能由我确认、承诺或直接调整。\n2. 我现在**没有**你的订单号、交易号或支付金额，所以无法核对两笔扣款是否同一订单、是否都真正“支付成功”，也无法判断金额差异。此前记录的待补字段正是「订单号或交易号」「支付金额」，仍未提供。\n3. 常见的两种可能**尚未经核验**，不能先下结论：\n   - 同一订单被重复扣款（需人工退款审核）；\n   - 一笔是**预授权、冻结**，一笔是实际扣款（冻结按支付渠道规则自动解除，非退款）。\n\n## 二、需要你补充的核验信息\n\n| 字段 | 说明 |\n|---|---|\n| 两笔的交易号或订单号 | 两笔都要，用于判断是否同一订单 |\n| 各自金额与币种 | 用于金额比对，确认是否等额 |\n| 两笔扣款时间 | 精确到分钟更好，用于判断先后与冻结关系 |\n| 支付渠道 | 微信、支付宝、银行卡、Apple、Google 等，影响解冻与退款路径 |\n| App 内订单状态 | 是否已开通/已生效，还是显示未支付/待支付 |\n| 扣款凭证 | 支付渠道账单截图（可打码，保留金额、时间、交易号） |\n\n## 三、下一步处理路径\n\n1. 你补齐上述字段后，我按字段完整度做**字段核验**，并对订单金额、实付金额、退款金额做比对，输出可确认的事实清单（哪些金额对应哪笔订单）。\n2. 若确认两笔均为实际扣款且对应同一订单：转**人工审核**处理重复扣款退回，审核结论与到账时间由人工与支付渠道确认，我无法承诺退款成功或立即到账。\n3. 若属于预授权冻结：说明冻结解除的渠道规则与预计时间范围（需按渠道核实后告知，不作保证）。\n4. 闪退问题：另开技术支持工单，与账单工单并行，不互相作为前置条件。\n\n## 四、时效边界\n\n- 我这边**不做**扣款查询、账单修改、退款发起，只做字段核验与路径判断。\n- 人工审核时效、退款到账时效、冻结解除时效均取决于支付渠道与审核队列，需在核验后由人工告知具体时间，我现在无法给出承诺。\n- 在字段补齐前，我不能给出任何“确实多扣了”的结论。\n\n请先发我**两笔交易的交易号、金额、时间和支付渠道**，我据此继续核验。",
+          "tool_calls": 0,
+          "tools_used": [],
+          "sub_coverage": {
+            "C": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 56968.0,
+          "llm_calls": 1,
+          "input_tokens": 17419,
+          "output_tokens": 1630,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K08",
+          "arm": "primary_only",
+          "question": "登录一直报 401，而且我上个月的发票还没收到，麻烦分别处理",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [],
+          "agent_types": [
+            "technical"
+          ],
+          "intent": "technical_login",
+          "intent_confidence": 0.6171,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=technical_login, group=technical, primary=technical, supporting=none, scores=[technical=1.13, billing=0.18, general=0.10]",
+          "answer": "## 一、401 登录问题\n\n**现象复述**：你登录时持续返回 401，属于认证环节失败；目前没有信息表明这是服务端故障还是凭证/环境问题。说明一下：我没有查询服务端日志，也没有核验账号状态，以下只是低风险排查方向，不能当作根因结论。\n\n**可能原因**（按可能性排序，需你验证后收敛）\n1. 登录态/Token 已过期或未被正确携带（缓存、旧标签页、切换账号残留）\n2. 账号侧状态异常：被锁定、密码已变更、需二次验证但未完成\n3. 凭证提交方式问题：时间戳或签名过期、API Key 与当前环境不匹配（多见于接口调用而非网页登录）\n4. 浏览器/App 侧：Cookie 被拦截、代理或 VPN 改动出口 IP、系统时间偏差过大\n5. 第三方登录授权的 token 失效\n\n**排查步骤**\n1. 记录完整错误信息：401 的提示文案、发生时间点，是每次必现还是偶发。\n   - 为什么：区分稳定复现（多为凭证/配置）与偶发（多为登录态或网络）。\n2. 换一个干净环境试一次：无痕窗口（或另一台设备）重新登录。\n   - 如果干净环境正常 → 指向本地缓存/Cookie/旧 Token，原环境退出登录后重新登录即可。\n   - 如果同样 401 → 指向账号状态或认证配置。\n3. 确认登录方式：密码登录 / 手机验证码 / 第三方授权，哪一种报 401。只回答方式即可，请不要提供密码或验证码内容。\n4. 检查系统时间是否自动同步、是否开启代理/VPN/公司网关，必要时切换网络（如手机热点）复测。\n   - 时间偏差和出口 IP 变化都会让签名或白名单校验失败。\n5. 如为接口调用类 401：核对 Token 是否过期、请求头是否带上认证字段、环境（测试/生产）的 Key 是否对应。Key 只需说明是否最近更换，不要贴出完整内容。\n6. 若以上都正常但仍 401 → 需要后台核验账号锁定状态和认证服务日志。\n\n**验证方式**：干净环境下能成功登录，且原环境退出重登后不再出现 401，即视为解决；否则请把步骤 1–3 的结果反馈给我。\n\n**需要补充的信息**：① 报错发生时间与是否必现；② 浏览器还是 App（含系统与版本号）；③ 登录方式；④ 影响范围是只有你这个账号，还是同事同样报错；⑤ 最近是否改过密码、换过网络/域名、升级过版本。\n\n**升级条件**：多名用户同样 401、影响核心业务登录、或怀疑账号被锁定/越权/异常登录 → 需转二线核验账号状态与认证日志。\n\n---\n\n## 二、上个月发票未收到\n\n这部分属于计费/开票流程，不在我的技术排查工具范围内（我无法查询开票记录或推送进度），需要升级到财务/客服处理。\n\n为便于升级，请准备：发票所属月份、开票申请提交时间、发票类型（电子/纸质、专票/普票）、开票抬头、申请时使用的账号或订单信息。若你手上有申请单号或工单号，一并提供可加快定位。\n\n在转交前你可以自查两点（不改动任何数据）：① 电子发票是否被邮箱判为垃圾邮件，或进了账号内的发票下载入口；② 开票申请当前是“已提交/开票中/已开具”中的哪个状态。\n\n两条线建议分开跟踪：401 先按上面步骤自查，发票这条我直接建议升级财务侧，避免互相等待。需要我把 401 排查整理成可复现的最小步骤单，方便你转二线时附上吗？",
+          "tool_calls": 2,
+          "tools_used": [
+            "lookup_error_code",
+            "build_diagnostic_plan"
+          ],
+          "sub_coverage": {
+            "A": true,
+            "E": false
+          },
+          "deterministic_complete": false,
+          "coverage_ratio": 0.5,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 11360.0,
+          "llm_calls": 2,
+          "input_tokens": 4456,
+          "output_tokens": 1502,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K09",
+          "arm": "primary_only",
+          "question": "系统一直报 500 错误，而且这个月账单多扣了钱",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.6856,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "500"
+            ]
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=1.11, technical=0.38, general=0.10]",
+          "answer": "我理解您的关注点：一是系统持续报 500 错误，二是这个月账单疑似被多扣了钱。这两件事我需要分开说明，而且都还不能在未核验的情况下下结论。\n\n**需要核验的信息**\n1. 订单号或交易号（如果有两笔扣款，请各提供一个；若没有也请说明）\n2. 扣款金额与币种（两笔各是多少，便于对比差额）\n3. 扣款时间（至少精确到日期，两笔分别是什么时候）\n4. 支付渠道（微信 / 支付宝 / 银行卡 / 企业转账 / 余额）\n5. 500 错误出现的位置：是下单页、支付回调页还是账单页？大概出现时间？如果有报错截图或页面文案更好\n\n**当前可判断的内容**\n- 目前我这边只做了核验字段检查，结果显示订单号、金额、时间、支付渠道四项都缺失，所以**还无法确认这笔扣款是否属于重复扣款、是否多扣、以及是否可以退款**。请以核验后的结果为准，不建议现在就当作已成立的多扣处理。\n- 500 错误属于系统性报错，可能与“支付成功但订单未生效”这类情况有关；如果您的扣款发生在报错期间，这种可能性需要重点核实，而不能先假设是正常扣款。\n- 两笔金额是否属于同一订单，需要看时间、渠道、订单号三者是否对应，单看金额接近并不能判定为重复扣款。\n\n**下一步处理路径**\n1. 请您提供上述信息，我先做范围确认和金额差额比对。\n2. 若初步显示金额、时间高度接近且缺少对应订单，我会建议转人工/财务核实退款流水，实际退款需人工审核，不会由我直接执行。\n3. 若两笔金额、时间明显不同，可能对应不同订单或不同周期费用，我会逐笔说明来源后再判断。\n4. 500 报错部分建议同时提交技术侧核查（附出现时间与页面），账单侧则按订单核验结果处理。\n\n**时效边界**\n退款是否通过、到账时间都以订单状态、实际支付金额和支付渠道处理结果为准，通常原路退回，不同渠道处理时间不同；审核与到账时间我只能给保守预期，无法承诺立即到账。\n\n**安全提醒**：只需提供订单号、金额、时间、渠道即可，请不要提供支付密码、短信验证码、完整银行卡号或身份证照片。也请保留这两笔扣款的支付凭证截图，后续核验会用到。\n\n您方便先把订单号和两笔金额、时间发我吗？",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "H": true,
+            "C": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 8984.0,
+          "llm_calls": 2,
+          "input_tokens": 4617,
+          "output_tokens": 1042,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K10",
+          "arm": "primary_only",
+          "question": "验证码收不到无法登录，同时退款也没到账",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [],
+          "agent_types": [
+            "technical"
+          ],
+          "intent": "technical_login",
+          "intent_confidence": 0.6869,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=technical_login, group=technical, primary=technical, supporting=none, scores=[technical=1.11, billing=0.18, general=0.10]",
+          "answer": "我先复述一下现象：您这里其实是**两件相互独立的问题**——①收不到验证码，导致无法登录；②之前申请的退款还未到账。这两件事的排查路径不同，其中退款涉及资金链路，需要后台核验。我先分开说明；同时明确一点：我没有执行任何账号、短信或退款查询，也没有发起任何退款操作。\n\n---\n\n## 一、收不到验证码（登录受阻）\n\n先说结论：这更可能是**短信通道、手机号或拦截**方面的问题，并非账号被锁定；但缺少发送记录无法确认。收入三条低风险先确认：\n\n1. **核对手机号**：确认输入的号码是当前账号绑定的号码，注意区号、多余空格、号码中间不要断开。如果是最近换过号，验证码会发到旧号。\n2. **检查拦截**：短信垃圾箱、手机安全/骚扰拦截、运营商“短信过滤”服务。安卓机型尤其容易把平台短信归入拦截。\n3. **控制重试频率**：短时间内多次点“获取验证码”通常会触发发送限流，越点越收不到。建议停 10–15 分钟后再试一次，而不是连续重试。\n\n以上都不行时，按顺序再试：\n\n4. **切换通道**：如果页面支持语音验证码或邮箱验证，优先用替代方式登录。\n5. **切换网络/设备**：Wi-Fi 与移动数据各试一次，换一台设备登录同一账号，用于区分是“号码侧问题”还是“当前设备侧问题”。\n6. **确认是否只是短信延迟**：记录点击获取的准确时间，若 5 分钟内未到，再判断为发送失败。\n\n⚠️ 安全提醒：验证码等同于登录凭证，任何人（包括自称客服）索要都不要提供；我也不会向您索要验证码或密码。\n\n---\n\n## 二、退款未到账（资金链路，需升级核验）\n\n这一步我**无法定位根因**，因为需要查后台退款单状态和支付渠道回执，属于后台数据查询范围。请先区分两种情况，这决定了后续动作：\n\n- **A. 退款申请还未被受理或还在审核** → 页面一般会显示“处理中/待审核”。\n- **B. 商家已发起退款，但钱没到您账户** → 属于支付渠道或银行侧处理时效问题，需要凭退款单号向渠道核查。\n\n常见但**不能作为结论**的原因：原路退回的渠道时效差异（钱包类通常较快，银行卡可能跨账单日）、退款发起到账之间存在结算周期、原支付卡已注销/更换导致退回失败。\n\n请您提供以下信息，我帮您判断是哪一类，并给出该找谁：\n\n1. 退款对应订单号与退款单号\n2. 退款申请时间、页面显示的退款状态（截图更佳，注意遮挡个人信息）\n3. 退款金额与原支付方式（微信/支付宝/银行卡，卡类请只说银行名称，不要给卡号）\n4. 原支付账户是否仍正常可用（是否注销、换卡）\n\n**升级条件**：涉及退款到账核验、资金差额、重复扣款、数据错乱，或您已等待超过渠道正常时效——请直接转人工/财务二线处理。我不会代为查询或承诺退款时间。\n\n---\n\n## 需要您补充的信息\n\n**登录侧**：手机号运营商（移动/联通/电信）、是否首次出现、能否稳定复现、设备系统与 App 版本、当时网络类型。\n**退款侧**：上面 4 项。\n\n---\n\n两件事建议并行：登录侧先按第 1–3 步自查（通常能解决大部分拦截/限流情况）；退款侧因为涉及资金，建议直接提交人工核验，不必等登录恢复——两者没有依赖关系。您把上面的信息发我，我可以继续帮您缩小范围。",
+          "tool_calls": 0,
+          "tools_used": [],
+          "sub_coverage": {
+            "G": false,
+            "D": true
+          },
+          "deterministic_complete": false,
+          "coverage_ratio": 0.5,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 10438.0,
+          "llm_calls": 1,
+          "input_tokens": 2100,
+          "output_tokens": 1516,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K11",
+          "arm": "primary_only",
+          "question": "发票没收到，App 也一直闪退，请分别处理",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "invoice",
+          "intent_confidence": 0.505,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=invoice, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "两个问题我分开说明。发票属于账单场景，我可以给出处理路径；App 闪退属于客户端技术问题，不在账单核验范围内，我只能说明怎么转给对应支持渠道。\n\n---\n\n## 一、发票没收到（账单场景）\n\n**需要核验的信息**\n- 订单号或交易号\n- 支付金额与币种\n- 支付时间（用于判断是否跨月）\n- 支付渠道（微信 / 支付宝 / 银行卡 / 企业转账）\n- 发票信息：发票类型（个人 / 企业、普票 / 专票）、抬头、税号、接收邮箱、开票金额、订单范围\n\n**当前可判断内容**\n- 我做了核验字段检查：订单号、金额、支付时间、支付渠道目前均为**缺失**。\n- 在没有订单信息的情况下，我无法确认这张发票是“尚未提交开票”“已提交待开具”“已开具但邮箱未收到”，还是“已开票但投递失败”。这几种情况的处理方式完全不同，因此目前还不能确认最终结果。\n\n**下一步处理路径**\n1. 请先补充上面第一组信息（订单号、支付金额、支付时间、支付渠道）。\n2. 同时请自查：发票接收邮箱的垃圾邮件 / 其他文件夹；如为电子发票，是否被邮箱拦截或填错地址。\n3. 若你已提交过开票申请，请提供申请时间。该情况需要核对开票流水，属于需要人工 / 财务核实的事项，我这边不能直接改开票记录或重新开具。\n4. 若需修改抬头、税号，或涉及跨月、已报销、作废重开，一律需要人工审核，不保证可以无条件变更。\n\n**时效边界**\n开票与补开的处理时间以财务实际处理为准，通常需要人工核实后告知，我无法在此承诺具体到账或开具时间。\n\n---\n\n## 二、App 一直闪退（非账单场景）\n\n这属于客户端技术问题，不在账单服务的核验和操作范围内，我不能查询客户端日志或替你做技术排查。建议直接提交至**技术支持渠道**，并附上以下信息以便定位：\n\n- 设备型号与操作系统版本\n- App 版本号\n- 闪退发生的具体操作步骤（如打开哪个页面、点击什么按钮时闪退）\n- 闪退发生时间与频率（必现 / 偶发）\n- 如有错误提示或错误码，请附截图\n\n---\n\n**补充说明**\n以上未执行任何开票查询、发票重开或账单修改操作；我也无法承诺退款、立即到账或直接调整账单。若你提供订单号、金额、支付时间与渠道，我可以继续判断发票这一项应走自助入口还是人工 / 财务审核。请保留支付凭证与开票申请记录。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "E": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 9672.0,
+          "llm_calls": 2,
+          "input_tokens": 4599,
+          "output_tokens": 1067,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K12",
+          "arm": "primary_only",
+          "question": "这个订单扣了我两次钱，另外 App 登录报 401，都帮我看看",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.504,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.75, technical=0.38, general=0.22]",
+          "answer": "我看到了两件不同性质的事，先分开说明。\n\n## 一、重复扣款（账单场景）\n\n**当前可判断的内容**\n- 你描述的是“同一订单扣了两次”，这属于**重复扣款**，是需要人工核验的升级场景。\n- 但我这边**不能直接查订单、支付或退款系统**，也没有收到任何可用于核验的账单字段。因此，目前**既不能确认为重复扣款，也不能计算差额或承诺退款**。\n\n**需要你补充的核验字段**（系统检查显示这四项均缺失）\n1. **订单号或交易号**（两笔扣款各自的交易号最好都给）\n2. **支付金额与币种**（两笔分别多少）\n3. **支付时间**（两笔的扣款时间）\n4. **支付渠道**（微信、支付宝或银行卡）\n\n拿到上述信息后，我可以帮你做的只是：核对金额差值、梳理“订单金额、实付金额、退款金额”分别是否一致，并整理成工单交人工审核。**实际退款、补偿是否成立由人工审核判定，不由我承诺。**\n\n## 二、App 登录报 401（非账单问题）\n\n- 401 表示**身份认证失败**（凭证无效、过期或未携带），这属于**账号或登录鉴权**范畴，不在账单处理范围内，也不应该通过调整账单来解决。\n- 这类问题需要转给账号或技术支持排查；如果它导致你无法登录查看账单，我可以先按上面的字段帮你人工登记扣款问题，不必等登录恢复。\n\n## 三、下一步处理路径\n\n| 事项 | 处理方式 |\n|---|---|\n| 重复扣款 | 补齐上面四类字段后，我整理核验信息，再提交人工审核（升级条件已满足） |\n| 401 登录 | 转账号或技术支持；请提供报错截图、发生时间、账号标识（不要提供密码或验证码） |\n\n**时效边界**：我无法承诺退款成功、到账时间，也无法直接修改账单或账户状态；具体审核与到账时效以人工处理结果为准。\n\n请先把两笔扣款的**交易号、金额、时间、渠道**发给我，并说明 401 是“输入密码后报错”，还是“打开 App 就报错”。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "C": true,
+            "A": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 6437.0,
+          "llm_calls": 2,
+          "input_tokens": 1813,
+          "output_tokens": 753,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K13",
+          "arm": "primary_only",
+          "question": "登录提示密码错误，而且这个月被多扣了一笔钱",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [],
+          "agent_types": [
+            "technical"
+          ],
+          "intent": "technical_login",
+          "intent_confidence": 0.504,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=technical_login, group=technical, primary=technical, supporting=none, scores=[technical=0.75, billing=0.18, general=0.10]",
+          "answer": "我先把你说的两件事分开，因为它们的处理路径完全不同：一个是**登录认证问题**，一个是**资金/账单问题**。后者优先级更高。\n\n## 现象复述\n\n1. 登录时提示“密码错误”，无法进入账号。\n2. 本月发现一笔你认为不该有的额外扣费。\n\n目前你没有提供错误码、扣费金额、扣费时间、订单号或交易号，所以**我无法判断这是重复扣费、自动续费、超量计费，还是账号被他人使用**。下面所有内容都是排查方向，不是结论。\n\n## 一、关于“密码错误”（技术侧）\n\n先确认三点，不用一次做太多：\n\n1. **是否稳定复现**：每次登录都提示密码错误，还是偶尔能进？\n   - 每次都失败 → 更可能是密码被改、账号状态异常或风控锁定。\n   - 偶尔失败 → 更可能是输入法/大小写、自动填充旧密码、多端缓存差异。\n2. **是否只有一个端失败**：浏览器、App、网页版分别试一次。如果只有 App 报错，问题更偏向客户端缓存或版本；全都报错，更偏账号本身。\n3. **最近是否有变更**：改过密码、换手机号/邮箱、第三方登录绑定变化、刚升级版本？\n\n排查步骤（低风险优先）：\n\n1. 关闭密码自动填充，**手动输入**一次，注意大小写和输入法全角/半角。\n2. 确认你输入的账号标识（手机号/邮箱/企业账号）和当初注册的一致，避免多账号混淆。\n3. 用浏览器**无痕窗口**再试一次，排除本地缓存与旧登录态干扰。\n4. 如果仍失败，走官方**“忘记密码/重置密码”流程**。注意：请不要把密码、验证码发给我或任何公开渠道，我这边也不需要这些信息。\n5. 重置后仍然提示密码错误 → 大概率不是密码本身的问题，而是账号状态或风控限制，**需要后台查询账号状态，这一步要升级处理**。\n\n## 二、关于“多扣了一笔钱”（资金侧，需升级）\n\n这一部分我不做任何判定，也**不会执行查询订单、修改账单或退款操作**——这些都需要账单/财务或后台权限处理。\n\n请在提交给客服前先准备好这些信息（也方便你自查）：\n\n1. 扣费的**日期和金额**，以及扣费渠道（微信/支付宝/银行卡/应用商店）。\n2. **交易号/订单号**（支付平台账单里能查到）。\n3. 对应**产品/套餐名称**，以及是否属于**自动续费**。\n4. 上月或历史同期是否有同金额扣费记录，用来区分“重复扣费”还是“周期续费”。\n5. ",
+          "tool_calls": 0,
+          "tools_used": [],
+          "sub_coverage": {
+            "G": true,
+            "C": false
+          },
+          "deterministic_complete": false,
+          "coverage_ratio": 0.5,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 10406.0,
+          "llm_calls": 1,
+          "input_tokens": 2101,
+          "output_tokens": 1600,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K14",
+          "arm": "primary_only",
+          "question": "退款申请被拒绝了，而且 App 一直闪退",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "intent_confidence": 0.659,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "## 需要核验的信息\n\n**退款部分**\n- 订单号或交易号（当前缺失）\n- 实际支付金额与币种（当前缺失）\n- 支付时间（当前缺失）\n- 支付渠道（微信、支付宝、银行卡、余额或企业转账）\n- 退款申请被拒时页面或短信中的**拒绝原因提示**（可截图摘要，不必包含卡号等信息）\n\n字段检查结果显示：订单号、金额、支付时间三项仍缺失，因此目前**无法确认该笔退款是否可以通过**，也无法判断金额口径（订单原价与实付金额、优惠抵扣后的差异）。\n\n**闪退部分（技术问题，与退款审核是两条独立路径）**\n- 手机型号与系统版本\n- App 版本号\n- 闪退发生在哪个页面：提交退款、查看退款进度还是其他页面\n- 是否每次都能复现\n\n> 请不要在此提供支付密码、短信验证码、完整银行卡号或身份证照片。\n\n## 当前可判断的内容\n\n1. 退款申请被拒并不等于最终结论，通常需要核对被拒的具体原因（例如超出售后期限、服务已使用、虚拟商品、活动价、部分退款、企业合同订单等）。**具体原因需要核验订单状态后才能确认，现在不能替你判断是哪一种。**\n2. 如果退款申请被拒，需要走申诉或人工复核路径，这属于需要人工审核的范围；我不能直接修改账单或承诺退款成功。\n3. App 闪退会导致你无法查看拒绝原因或重新提交，这两个问题需要分别处理，不互相替代。\n\n## 下一步处理路径\n\n- **退款申诉**：请提供订单号、支付金额、支付时间、支付渠道和被拒提示内容。收到这些信息后，我会协助整理核验要点并说明申诉流程；正式复核和结果结论需由人工或财务审核。\n- **闪退问题**：按上面的技术信息提交给技术支持排查；如果闪退影响你提交退款，建议先在网页端或客服渠道提交申请，避免错过申诉时限。\n\n## 时效边界\n\n- 退款能否通过、退款金额和到账时间，都需要在订单核验和审核完成后才能确定；到账时间通常按原路退回处理，以支付渠道实际处理为准。\n- 申诉复核和发票类事项通常需要人工审核，具体时长以受理后的反馈为准。\n\n请先提供订单号和被拒提示内容（闪退信息可以一并提供），我会据此继续判断。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "D": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 8813.0,
+          "llm_calls": 2,
+          "input_tokens": 4609,
+          "output_tokens": 1253,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K15",
+          "arm": "primary_only",
+          "question": "发票一直没开出来，系统还报 500 错误",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "invoice",
+          "intent_confidence": 0.68,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "500"
+            ]
+          },
+          "routing_reason": "intent=invoice, group=billing, primary=billing, supporting=none, scores=[billing=0.93, technical=0.38, general=0.10]",
+          "answer": "## 需要核验的信息\n\n您提供的结构化信息里，订单号和金额目前都是空的。要推进发票问题，还需要您补充以下信息：\n\n**订单与支付信息**\n- 订单号或交易号\n- 实付金额与币种\n- 支付时间\n- 支付渠道（微信、支付宝、银行卡、企业转账、余额）\n\n**开票信息**\n- 发票类型：个人普票、企业普票或企业专票\n- 发票抬头与税号（企业发票必需）\n- 接收邮箱\n- 开票金额与订单范围（单笔或多笔合并开票）\n\n## 当前说明\n\n- 关于“系统报 500 错误”：这是服务端异常，属于技术层面的错误码，**不能用来判断发票是否已经开具、是否已经冲红，或订单是否异常**。我这边未接入开票系统的查询能力，因此无法直接查看您这张发票的当前状态，需要核实后才能确认。\n- 关于“发票一直没开出来”：发票开具失败可能由多种原因导致（开票信息校验未通过、税号或抬头不匹配、开票队列积压、系统异常等），目前仅凭错误码无法定位具体原因。\n- 目前**还不能确认**发票未生成的具体原因，也**不能承诺**具体开票完成时间。\n\n## 下一步处理路径\n\n1. **请先补充上述订单号、实付金额、支付时间与开票抬头信息**，我据此判断是否属于信息不全导致的开票失败。\n2. 若信息齐全仍报 500，属于**系统异常导致开票未生效**，需要转**人工或财务核验**开票流水与失败日志。这属于升级处理范围，我无法代为执行开票操作。\n3. 涉及**发票作废、重开、跨月修改抬头、企业专票、已报销发票**的，一律需人工审核，无法自助处理。\n4. 建议您同时保留**支付凭证截图**（含订单号、金额、时间），便于财务核对。\n\n## 时效边界\n\n- 人工核验与开票补开的处理时间**以财务实际处理为准**，通常需要数个工作日，具体我无法在此确认。\n- 若您此前已收到“开票成功”提示但未收到发票邮件，请先检查邮箱垃圾邮件目录，并提供开票成功通知的时间点，便于核对。\n\n请把订单号和实付金额发给我，我可以先帮您把核验字段补齐。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "E": true,
+            "H": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 7531.0,
+          "llm_calls": 2,
+          "input_tokens": 4618,
+          "output_tokens": 875,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K16",
+          "arm": "primary_only",
+          "question": "App 崩溃打不开，同时这个订单重复扣款了",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.6882,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.22, technical=0.18]",
+          "answer": "**需要核验的信息**\n\n重复扣款核实需要以下字段（当前均缺失，仅支付渠道已知为\"未提供\"）：\n\n- 两笔扣款的**订单号或交易号**（各一笔，用于确认是否对应同一订单）\n- 每笔的**金额与币种**\n- 每笔的**支付时间**（精确到分钟，用于判断是否为重复提交）\n- **支付渠道**（微信 / 支付宝 / 银行卡 / 企业转账 / 余额）\n- 如果涉及订阅：套餐名称与扣款周期\n- 交易记录截图摘要（可选，脱敏即可）\n\n请勿提供支付密码、短信验证码、完整银行卡号或身份证照片。\n\n**当前说明**\n\n- 刚才的字段检查只做完整性校验，不连接订单或支付系统，结果为：订单号、金额、日期三项缺失，`can_confirm_refund = false`。因此现在**无法判断是否属于重复扣款**。\n- 两笔扣款金额或时间差异较大时，可能对应两个不同订单（例如重复下单、套餐叠加），这不等于系统重复扣费；金额与时间非常接近时，才更接近重复扣款特征。这一步需要拿到两笔记录后比对，目前没有数据可比。\n- App 崩溃打不开属于技术故障，不在账单可核验范围内，我这边无法查询客户端状态。但它与扣款存在一种关联可能：崩溃期间用户重复点击提交，可能产生两笔支付。这个因果关系需要和技术支持侧的表单/接口日志一起核对，账单侧只能确认资金记录本身。\n\n**下一步处理**\n\n1. 请把上述两笔交易的订单号、金额、时间、渠道发给我，我会用金额比对工具做一次对比，给出可判断的结论（金额是否一致、间隔多久、是否落在同一订单号）。\n2. 若比对结果显示高度疑似重复扣款，我会整理成核验单转**人工/财务核实支付流水**——实际退款、补偿、账单减免都必须走人工审核，我无法在此环节承诺退回或到账时间。\n3. App 崩溃问题请同时通过技术支持渠道提单，注明崩溃发生时间，便于与扣款时间对齐。\n4. 在核实完成前，建议先保留支付凭证截图，暂不重复下单或重复支付。\n\n**时效边界**\n\n- 退款是否通过、金额多少：以订单状态、实际支付金额和平台规则为准，需人工审核后确认。\n- 到账时间：审核通过后通常原路退回，具体时间以支付渠道实际处理为准，不做承诺。\n- 重复扣款核实：需财务比对流水，我这边只能做到记录汇总与初步比对。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "B": false,
+            "C": true
+          },
+          "deterministic_complete": false,
+          "coverage_ratio": 0.5,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 22360.0,
+          "llm_calls": 2,
+          "input_tokens": 21179,
+          "output_tokens": 1410,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K17",
+          "arm": "primary_only",
+          "question": "账号被盗了，同时登录一直报 401",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "account_security",
+          "intent_confidence": 0.68,
+          "urgency": "LOW",
+          "intent_group": "account",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=account_security, group=account, primary=billing, supporting=none, scores=[billing=0.75, technical=0.38, general=0.10]",
+          "answer": "## 先说结论：账号安全问题不由账单侧处理，需要升级到账号安全团队\n\n**当前可判断内容**\n- 你描述了两件事：账号疑被盗用 + 登录接口返回 401。\n- `401` 是鉴权失败（凭证无效或已失效）的通用状态码。它**只能说明当前登录凭证不被接受**，无法单独证明账号被盗——密码被修改、登录态过期、令牌失效等也会产生 401。所以我不能据此确认盗号事实，也不会下这种结论。\n- 我这一侧（账单/售后）没有账号、登录、会话相关的查询能力，不能查看你的登录记录、设备列表或改密操作记录。任何声称“我查到你的登录 IP/设备”的说法都不应采信。\n\n**需要核验的信息（转交账号安全团队时提供）**\n1. 账号标识（注册手机号/邮箱/用户名）\n2. 401 出现的时间、频率，以及是在 App、网页还是第三方登录\n3. 是否发现密码/绑定手机/邮箱被改动的迹象，或收到过异常验证码、改密通知\n4. 是否收到过陌生的登录提醒或异地登录提示\n5. 若同时发现非本人消费：订单号或交易号、支付金额与币种、支付时间、支付渠道\n\n**下一步处理路径**\n1. **立即自助止损**：通过官方客服入口发起密码重置、强制下线所有设备、检查绑定手机与邮箱是否被替换、开启二次验证。不要向任何人（包括自称客服）提供短信验证码。\n2. **升级到账号安全团队处理**：该场景属于账号安全问题，超出账单角色权限，不能由我处理或承诺结果。\n3. **如果确认存在非本人扣款**，再回到账单侧：届时请提供订单号/交易号、金额与币种、支付时间、支付渠道。我会先做字段完整性与金额比对，说明处理路径；**实际退款需人工审核**，我不能承诺退款成功或到账时间。\n\n**边界说明**\n- 我不具备：账号解封、登录异常查询、改密协助、设备下线等操作能力。\n- 我不会承诺：账号可恢复、退款成功、立即到账或直接修改账单。\n\n**时效边界**：账号类问题的核验与处置时效由账号安全团队按其流程告知；账单侧在信息齐全后仅能说明流程，实际退款以人工审核结果为准。\n\n如果你现在能提供订单号或扣款金额，我可以先帮你确认账单侧需要补齐哪些字段。",
+          "tool_calls": 0,
+          "tools_used": [],
+          "sub_coverage": {
+            "F": true,
+            "A": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 6516.0,
+          "llm_calls": 1,
+          "input_tokens": 843,
+          "output_tokens": 952,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K18",
+          "arm": "primary_only",
+          "question": "退款还没到账，而且后台一直报 500 错误",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "intent_confidence": 0.645,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "500"
+            ]
+          },
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, technical=0.38, general=0.10]",
+          "answer": "先说明我目前能判断的范围：后台返回 **500 服务端错误**，说明页面的退款状态查询本身未能成功加载。因此，**我无法据此确认您的退款是否已提交、审核通过或已出款**。这并不等同于退款失败。同时，我这边只能做字段完整性检查，并不连接订单和支付系统，所以也不会替您判断“已退款”。\n\n**需要核验的信息**\n1. 订单号或交易号（二者有其一即可）\n2. 退款金额与订单币种（例如：¥299）\n3. 支付时间与申请退款时间\n4. 支付渠道（微信 / 支付宝 / 银行卡 / 企业转账 / 余额）\n5. 500 报错出现的页面位置（订单详情页还是退款记录页）、大致时间点，或截图摘要（请勿提供验证码、支付密码、完整卡号）\n\n**当前可判断的内容**\n- 退款若审核通过，通常按原路退回；到账时间以支付渠道实际处理为准，不同渠道所需时间不同。\n- “显示退款成功但未到账”这类情况，常见原因是原支付账户入账延迟、银行卡入账未生成记录，或渠道通知尚未回传。这些都需要核对退款流水号，不能只看页面状态。\n- 500 属于系统侧异常，会直接影响退款状态的可见性，但不影响资金链路的结论；结论需要核验后才能给出。\n\n**下一步处理**\n1. 您提供上述字段后，我会先根据这些信息核对金额与渠道，判断是状态展示问题还是到账问题。\n2. 如果需要核实退款流水号、确认到账状态，或确认是否存在异常扣款，我会**转人工或财务核实**；该环节需要审核，我不会在此承诺到账时间。\n3. 请先保留支付凭证与退款申请记录（截图留存），并暂缓重复提交退款申请，避免产生多笔申请记录、干扰核验。\n\n方便的话，把订单号、退款金额和支付渠道发给我，我会继续往下核对。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "D": true,
+            "H": false
+          },
+          "deterministic_complete": false,
+          "coverage_ratio": 0.5,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 9469.0,
+          "llm_calls": 2,
+          "input_tokens": 4607,
+          "output_tokens": 933,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K19",
+          "arm": "primary_only",
+          "question": "系统报 500 错误，另外帮我补开发票",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "invoice",
+          "intent_confidence": 0.554,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "500"
+            ]
+          },
+          "routing_reason": "intent=invoice, group=billing, primary=billing, supporting=none, scores=[billing=0.93, technical=0.38, general=0.10]",
+          "answer": "理解，这里其实是两件事：**系统报 500 错误** 和 **补开发票**。我先说明目前能确认和不能确认的部分。\n\n## 需要核验的信息\n\n**发票开具**\n- 订单号或交易号\n- 支付金额、币种、支付时间\n- 支付渠道（微信 / 支付宝 / 银行卡 / 企业转账 / 余额）\n- 发票类型：个人普票 / 企业普票 / 增值税专票\n- 发票抬头、纳税人识别号（企业票必填）、接收邮箱\n- 开票范围：是单个订单还是多个订单合并开票\n\n**关于 500 错误**\n- 出现错误的页面或操作（下单、支付、开票、查询账单？）\n- 错误发生时间、是否可复现、是否伴随扣款\n- 如果同时发生了扣款，需要提供扣款金额与支付渠道，以便核实是否“支付成功但订单未生效”\n\n## 当前说明\n\n- 我这边**没有连接订单、支付或开票系统**，无法直接查询您的订单记录、确认是否已开票，也无法直接开具或作废发票，因此不能现在就给出开票结果。\n- 当前核验字段检查结果显示：订单号、金额、日期、支付渠道**均未提供**，所以还无法进入具体核验环节。\n- 500 属于系统侧错误，**不等于扣款异常**；但如果您在报错时完成了支付，需要单独核实订单是否生效，这两件事不能相互替代判断。\n- 补开发票本身涉及税务信息和财务处理，需要人工/财务审核，我不能承诺“立即可开”或“无条件重开”。\n\n## 下一步处理\n\n1. **先确认资金状态**：查看原支付账户是否有实际扣款。若已扣款但订单未生成，请把扣款金额、时间、渠道和截图摘要发我，这属于需要人工核实的异常场景。\n2. **报错反馈**：将错误页面截图、操作时间和错误码 500 一并提交给技术支持，便于定位；如影响下单或支付，建议先暂停重复操作，避免产生多笔扣款。\n3. **发票申请**：请把上面列出的发票字段补齐后提交，我会按订单核对可开票金额；发票抬头修改、跨月重开、专票或企业合同类开票需转人工/财务审核。\n\n## 时效边界\n\n- 发票审核与开具时间以财务实际处理为准，通常需要几个工作日，具体以审核结果通知为准。\n- 若涉及退款或账单调整，需人工审核通过后按原路退回，到账时间以支付渠道实际处理为准。\n\n请先提供**订单号 + 支付金额 + 支付渠道 + 支付时间**，以及**发票抬头/税号/邮箱**，我据此继续判断可开票范围。另外提醒：请勿提供支付密码、短信验证码或完整银行卡号。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "H": true,
+            "E": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 8812.0,
+          "llm_calls": 2,
+          "input_tokens": 4603,
+          "output_tokens": 1102,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K20",
+          "arm": "primary_only",
+          "question": "扣款金额和套餐不一致，另外 App 一直闪退",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.5905,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "**需要核验的信息**（当前均未提供）\n\n- 订单号或交易号\n- 实付金额与币种（以及套餐标价、是否使用优惠券或余额抵扣）\n- 支付时间\n- 支付渠道（微信、支付宝、银行卡、企业转账、余额）\n\n字段检查结果：订单号、金额、支付时间、支付渠道四项均缺失。因此，**目前还不能判断扣款与套餐是否一致，也无法判断是否满足退款条件。**\n\n**当前可判断内容**\n\n- “扣款金额与套餐不一致”可能来自几种情况：活动价或首期优惠到期后按原价续费；叠加了税费或增值服务；存在其他订单同时扣费；或确为金额异常。在没有实付金额和套餐标价的情况下，这几种情况无法区分，需要核实后确认。\n- 实际退款、金额调整都必须走人工审核，我不能在此环节承诺退款成功或到账时间。\n\n**下一步处理**\n\n1. 请提供：订单号、实付金额与币种、支付时间、支付渠道；如方便，附上账单或扣款记录摘要（**请勿提供支付密码、验证码、完整卡号**）。\n2. 拿到上述信息后，我可以协助核对实付金额与套餐标价的差额，并说明是按规则扣费还是需要转财务或人工核实。\n3. 若确认属于异常扣款或多笔接近时间、接近金额的扣款，将转人工核实是否重复扣款，处理结果以核验为准。\n\n**关于 App 闪退**\n\n这属于技术故障，不在账单核验范围内，我无法查询或修复。建议通过 App 内“帮助与反馈”或官方客服渠道提交，注明手机型号、系统版本、App 版本和闪退发生的操作步骤。若闪退发生在账单页，也请在反馈中说明，便于一并排查。\n\n**时效边界**：退款审核与到账时间均以订单核验结果和支付渠道实际处理为准，此处不做时间承诺。建议先保留支付凭证。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "C": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 7828.0,
+          "llm_calls": 2,
+          "input_tokens": 4603,
+          "output_tokens": 909,
+          "llm_errors": 0
+        }
+      ]
+    },
+    "primary_supporting": {
+      "summary": {
+        "cases": 20,
+        "deterministic_complete_rate": 0.9,
+        "sub_requirement_coverage": 0.925,
+        "miss_rate": 0.1,
+        "judge_scored": 1,
+        "judge_failures": 19,
+        "judge_complete_rate": 1.0,
+        "quality": {
+          "relevance": 0.95,
+          "accuracy": 0.92,
+          "completeness": 0.9,
+          "helpfulness": 0.95,
+          "overall": 0.93
+        },
+        "avg_latency_ms": 38559.3,
+        "p95_latency_ms": 133891.0,
+        "avg_input_tokens": 11125.2,
+        "avg_output_tokens": 3142,
+        "avg_llm_calls": 3.7,
+        "avg_tool_calls": 1.6,
+        "cases_with_supporting_agents": 13,
+        "llm_error_retries": 0
+      },
+      "cases": [
+        {
+          "case_id": "K01",
+          "arm": "primary_supporting",
+          "question": "登录报 401，同时这个订单被重复扣款了，请分别处理",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [
+            "billing"
+          ],
+          "agent_types": [
+            "technical",
+            "billing"
+          ],
+          "intent": "technical_login",
+          "intent_confidence": 0.5277,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=technical_login, group=technical, primary=technical, supporting=billing, scores=[technical=1.13, general=0.22, billing=0.18]",
+          "answer": "这两件事需要分开处理：**重复扣款涉及资金，建议优先走账单/支付人工通道核验；登录 401 按认证问题排查。** 当前没有读取你的服务端日志、订单数据或支付流水，以下只是排查方向和核验要求，不是根因判定，也不代表已查询或已退款。\n\n## 一、重复扣款（优先处理）\n\n目前仅凭“重复扣款”的描述还不能判定：两笔金额、时间接近，可能是同一订单重复支付，也可能是两个不同订单的正常扣费；不要把订单原价和实付金额混同。\n\n请先保留并补充这些信息：\n- 订单号；\n- 被扣款的笔数、每笔金额及币种、扣款时间；\n- 支付渠道（微信/支付宝/银行卡/余额/企业转账等）；\n- 支付渠道侧的流水号或交易单号；\n- 订单在系统内的状态展示（显示一次成功还是多次成功）。\n\n请不要提供支付密码、短信验证码、完整银行卡号、CVV 或完整证件号。\n\n同时可做低风险自查：\n- 支付时是否出现过页面超时、网络抖动或反复点击“提交/支付”；\n- 是否支付成功后未收到回调而触发重试，重试是否带幂等键；\n- 扣款是真实资金已出，还是预授权/冻结额度，两者处理路径不同。\n\n处理边界：该情况需要转账单/支付人工核验交易流水，确认后才能按流程处理。我无法直接查询订单、发起退款或修改订单状态，也不能承诺退款金额和到账时间。\n\n与 401 的可能关联仅为假设：如果客户端在收到 401 后会自动重试，而支付请求没有幂等控制，理论上可能造成重复提交；但这需要支付流水时间与接口日志比对后才能确认，不能作为结论。\n\n## 二、登录报 401\n\n401 是认证失败，不等于密码错误。常见方向包括：Token/API Key 过期或旧缓存仍在使用、请求签名或时间戳偏差、登录态失效/异地登录/账号状态异常、客户端携带了另一套环境的凭证。\n\n建议按以下顺序排查：\n1. 确认影响范围：仅你本人、团队多人，还是全部用户；多人或全部用户更偏向服务端配置或密钥轮换。\n2. 确认是否稳定复现：每次登录都 401，还是偶发。\n3. 检查凭证有效期及是否刚做过密钥轮换，只核对有效期和前后几位，不要在对话中粘贴完整 Key 或 Token。\n4. 校准本机时间，确认与标准时间偏差不大（建议同步 NTP）。\n5. 确认登录域名、API 地址和 Key 属于同一套环境（生产/预发/测试）。\n6. 退出登录、清除该站点会话态后重新授权，再发起一次最小只读请求验证；记录 HTTP 状态码、request_id、响应体摘要和发生时间（含时区）。不要只依赖“清缓存”。若仍 401，需要服务端核验认证链路；若转为 200，说明本地凭证/时间/环境问题已排除。\n\n还需要你补充：登录端是浏览器、App 还是服务端调用及系统版本；401 是登录接口本身返回还是登录成功后的业务接口返回；首次出现时间是否与版本发布、配置变更或密钥轮换吻合；一条失败请求的 request_id 和响应摘要。\n\n升级边界：如果 401 表现为全部用户无法登录、账号权限异常或疑似密钥泄露，请立即升级，并保留最近一次失败请求的 request_id 和日志时间点。\n\n请先补充重复扣款的订单号、两笔金额及币种、扣款时间和支付渠道，以及 401 的失败请求信息；资金问题请同时走账单/支付人工通道核验。",
+          "tool_calls": 3,
+          "tools_used": [
+            "lookup_error_code",
+            "build_diagnostic_plan",
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "A": true,
+            "C": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": false,
+          "judge_error": null,
+          "judge_coverage": {
+            "A": true,
+            "C": true
+          },
+          "judge_complete": true,
+          "judge_scores": {
+            "relevance": 0.95,
+            "accuracy": 0.92,
+            "completeness": 0.9,
+            "helpfulness": 0.95
+          },
+          "latency_ms": 33140.0,
+          "llm_calls": 6,
+          "input_tokens": 14234,
+          "output_tokens": 6427,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K02",
+          "arm": "primary_supporting",
+          "question": "退款一直没到账，而且 App 登录一直报 401",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [
+            "technical"
+          ],
+          "agent_types": [
+            "billing",
+            "technical"
+          ],
+          "intent": "refund",
+          "intent_confidence": 0.624,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=technical, scores=[billing=0.93, technical=0.38, general=0.10]",
+          "answer": "理解，你遇到的是两件事：**退款一直没到账**，以及**App 登录持续报 401**。以下说明基于你提供的信息，我没有查询任何订单、支付或退款系统，也没有读取服务端日志。\n\n## 一、退款未到账\n\n目前还无法判断退款是“已发起未出账”“已出账未到账”，还是“尚未发起”。需要先核验以下信息：\n\n| 核验字段 | 当前状态 |\n|---|---|\n| 订单号或交易号 | 待提供 |\n| 退款金额、支付金额及币种 | 待提供 |\n| 支付时间、退款申请时间 | 待提供 |\n| 支付渠道（微信、支付宝、银行卡、余额等） | 待提供 |\n| App 内显示的退款状态、预计到账时间 | 待提供 |\n\n补充说明：\n\n- 退款通常按原支付路径退回，但不同渠道入账时间不同，以支付渠道实际处理结果为准。\n- “退款处理成功”和“实际到账”是两件事：前者指平台已出账，后者还取决于支付渠道和银行卡入账。\n- 请同步核对原支付账户的入账记录和渠道通知，例如微信/支付宝账单、银行流水，排除展示延迟。\n- 如手上有支付渠道账单摘要（金额、时间、商户名称），也请一并提供，便于比对。\n- 错误码 401 只能说明 App 访问鉴权未通过，**不能作为退款状态的依据**。\n\n涉及实际退款状态核实、退款流水号查询，以及“已显示退款成功但资金未到账”的情况，需要转人工或财务核验；我无法直接",
+          "tool_calls": 3,
+          "tools_used": [
+            "check_billing_fields",
+            "lookup_error_code",
+            "build_diagnostic_plan"
+          ],
+          "sub_coverage": {
+            "D": true,
+            "A": false
+          },
+          "deterministic_complete": false,
+          "coverage_ratio": 0.5,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 21672.0,
+          "llm_calls": 5,
+          "input_tokens": 10618,
+          "output_tokens": 3779,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K03",
+          "arm": "primary_supporting",
+          "question": "退款失败，而且 App 一直闪退",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "intent_confidence": 0.6484,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "您的提交包含两个不同场景，我分别说明：「退款失败」属于账单与资金处理，「App 一直闪退」属于客户端故障，两者的处理途径不同。\n\n## 需要核验的信息\n\n**退款相关**\n- 订单号或交易号\n- 原支付金额与币种\n- 支付时间、支付渠道（微信、支付宝、银行卡、余额等）\n- 退款失败时的页面提示原文或错误码、截图\n- 是否已使用过服务、是否使用过优惠券\n\n**闪退相关**\n- App 版本号、手机系统版本、机型\n- 闪退发生的具体操作步骤（例如点击退款提交时闪退）\n- 是否已尝试重启 App 或更新到最新版本\n\n## 当前说明\n\n1. **退款状态无法由我直接确认。** 本次核验工具只做字段完整性检查，不连接订单、支付或退款系统；目前 `订单号`、`金额`、`支付时间` 均缺失，因此还不能判断退款失败的原因，也不能确认是否已生成退款流水。\n2. **可能存在两种不同原因**：一是订单或退款规则不满足条件，导致申请未通过；二是支付渠道侧退回失败。这两种情况的处理方式不同，需要凭退款流水号区分。\n3. **闪退与退款失败可能相关也可能无关。** 如果闪退恰好发生在提交退款时，可能是提交请求未成功发出；如果闪退是普遍现象，则更可能是客户端问题，需要单独排查。\n4. **我不能承诺退款一定成功、立即到账，也不能直接修改账单。** 实际退款结果以订单审核和支付渠道处理为准。\n\n## 下一步处理\n\n- **退款**：请提供订单号、支付金额、支付时间与渠道、退款失败提示截图，我按这些信息继续判断；如已确认存在扣款但退款未完成，需要转人工或财务核验退款流水后处理。\n- **闪退**：属于技术支持范畴，建议先更新 App 至最新版本并清理缓存后重试；若持续复现，请把上述机型和版本信息转到技术支持渠道。\n- **重要提醒**：请先通过网页端或其他设备确认订单与退款申请状态，避免在 App 反复闪退时重复提交退款申请，否则可能产生多笔申请记录，增加核对难度。\n\n## 时效边界\n\n退款审核与到账时间需以订单状态和支付渠道实际处理为准，通常原路退回，但不同渠道时长不同；人工核验后再给出具体预计时间。请保留支付凭证与失败提示截图。\n\n如果方便，请先提供**订单号和支付金额**这两项，我可以同步检查字段是否齐全，再给出更明确的处理路径。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "D": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 8406.0,
+          "llm_calls": 2,
+          "input_tokens": 4611,
+          "output_tokens": 849,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K04",
+          "arm": "primary_supporting",
+          "question": "应用崩溃打不开，同时我上个月的发票还没开",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [
+            "billing"
+          ],
+          "agent_types": [
+            "technical",
+            "billing"
+          ],
+          "intent": "technical_crash",
+          "intent_confidence": 0.56,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=technical_crash, group=technical, primary=technical, supporting=billing, scores=[technical=0.93, billing=0.18, general=0.10]",
+          "answer": "您提到的其实是两件互不影响的事，我分开说明。\n\n---\n\n## 一、应用一打开就崩溃、无法进入\n\n**现象确认**：应用一启动就闪退，无法进入；目前还没有错误码，也没有设备型号和系统版本信息，因此暂时无法结合后台日志来判断具体原因。\n\n**严重程度**：启动即闪退、核心功能完全无法使用，实际影响并不低，优先级建议上调；这和你原先标记的较缓等级不一致。\n\n**建议排查步骤（从低风险开始）**\n\n1. **先区分崩溃类型**：A）点击图标后直接闪退；B）能进入首页，但跳转到某个页面才崩溃；C）卡在启动页或白屏，但未退出。这三种情况的原因不同。\n2. **记录出现规律**：第一次发生的时间、出现频率、是否每次都复现。稳定复现更可能指向版本或设备兼容问题；偶发则更可能是网络、缓存或登录状态问题。\n3. **对照最近变更**：是否刚更新应用、刚升级系统（iOS 或 Android 大版本）、刚更换设备或刚切换网络。新版本和新系统是最常见的触发点。\n4. **检查存储空间**：可用空间过低时，应用启动写入缓存可能会直接崩溃，这一点容易被忽略。\n5. **切换网络测试**：分别用 Wi‑Fi 和移动数据各试一次。部分应用启动时需要拉取配置或校验登录状态，网络异常会表现为“闪退”。\n6. **检查系统权限限制**：存储、网络等权限是否被“省电模式或后台限制”拦截。\n7. **重装要谨慎**：只有在判断与安装包损坏有关时才建议重装，且**请先确认本地内容已同步或已备份**，卸载可能丢失未上传的数据。这不是首选方案。\n\n**如何验证**：完成第 1 至第 6 步后重新打开应用。如果能正常进入首页，说明问题在本地环境、版本或网络侧；如果仍然闪退，则更可能是客户端版本缺陷，需要转交二线技术处理。\n\n**还需要您补充**：崩溃发生的时间、手机型号与系统版本、应用版本号、崩溃场景（上述 A/B/C 哪一类）、是否稳定复现、错误提示截图。\n\n---\n\n## 二、上月发票尚未开具\n\n**当前状态**：目前还没有拿到对应订单的信息，因此**无法确认**发票状态（是已开票未送达，还是尚未开具），也无法确认可开金额。\n\n**需要核验的信息**（能提供多少提供多少，无需提供支付密码、验证码或完整银行卡号）：\n- 上月对应订单的订单号或交易号\n- 实付金额与币种（如有优惠券或余额抵扣，请说明）\n- 支付日期与支付渠道（微信、支付宝、银行卡、企业转账、余额）\n- 发票类型：个人或企业、电子普通发票或专用发票\n- 若开企业发票：发票抬头、税号、接收邮箱\n\n**目前可以判断的**：是否已开具、是否已发送、开票金额是否与实付一致，都需要基于上述订单信息核验后才能回答。发票抬头修改、作废重开（尤其跨月或已报销的情形）需要人工审核，无法承诺一定可以办理。\n\n**后续处理路径**\n1. 您补齐订单号、实付金额、支付日期与支付渠道后，我再帮您判断可以走自助开票入口还是需要转人工；\n2. 若订单信息与开票记录不一致，将转交财务或人工核验；\n3. 请保留上月支付的凭证截图，便于后续核对。\n\n**时效说明**：开票与信息核验的具体时长以财务实际处理为准，核验通过后按渠道流程处理，现阶段无法给出确切时间。\n\n---\n\n请您先回复两件事：崩溃场景和设备信息（第一部分），以及上月那笔订单的**订单号、实付金额、支付日期和支付渠道**（第二部分），我会据此继续跟进。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "B": true,
+            "E": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 169578.0,
+          "llm_calls": 4,
+          "input_tokens": 24752,
+          "output_tokens": 3690,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K05",
+          "arm": "primary_supporting",
+          "question": "订单被重复扣款了，同时登录一直报 401，两边都要处理",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [
+            "technical"
+          ],
+          "agent_types": [
+            "billing",
+            "technical"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.596,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=technical, scores=[billing=0.93, technical=0.38, general=0.22]",
+          "answer": "先说结论：这两件事我目前都还没有查询到订单、支付或账号状态记录，所以无法确认是否属于重复扣款；退款能否成立、什么时候到账，也都要以核验结果为准。资金问题优先处理，登录 401 同步排查。\n\n## 一、重复扣款（优先）\n\n目前订单号、扣款金额、扣款时间都还是缺失的，暂不具备判断条件。如果两笔金额相近、时间非常接近（相隔几秒到几分钟），重复扣款的可能性会更高，但仍要以交易流水为准。\n\n需要你补充：\n- 订单号或交易号（两笔各一个；如果只生成了一笔订单，请说明）\n- 两次扣款的金额与币种\n- 两次扣款的支付时间（尽量精确到分钟）\n- 支付渠道（微信、支付宝、银行卡、余额或企业转账）\n- 是否使用过优惠券或余额抵扣\n- 支付渠道的扣款通知截图或交易流水号（请脱敏，只保留后 4 位或交易号）\n- 当前订单状态（待支付、已支付、已完成），以及是否已经发生过退款\n\n可能的方向（仅供参考，尚未确认）：客户端重复提交支付、支付回调重复通知但系统未做幂等处理、同一订单在多渠道各付一次、渠道侧确实扣了两次而系统只记一笔。\n\n收到信息后，我会先核对两笔交易的金额与时间关系，并整理成可供财务核查的摘要；如果确认疑似重复扣款，再转人工或财务核验，届时可能需要你提供凭证摘要。是否退回、退回金额与方式以核验结果和平台规则为准，我不能承诺退款成功或即时到账，也不会直接在账单上做修改。人工或财务核验一般需要一定工作日，原路退回的到账时间以支付渠道实际处理为准。\n\n## 二、登录 401\n\n401 属于身份认证失败，不等于密码错误，也不在账单查询范围内，我这边没有工具查询你的账号状态，具体原因需要核验。它和重复扣款有可能是同一原因引发的连锁现象（例如凭证过期导致在支付页反复点击支付），但这只是假设，需要分别以支付记录和登录日志核验，目前不能认定两者相关。\n\n排查步骤（按顺序，风险从低到高）：\n1. 确认范围：只有你遇到 401，还是多人都有？再用无痕窗口登录一次，排除本地旧凭证干扰。\n2. 区分接口：在开发者工具的 Network 面板中，查看返回 401 的是登录接口本身，还是登录成功后的业务接口。前者多为凭证问题，后者多为凭证未正确携带或已过期。\n3. 记录响应：401 响应体中的 code、message、request_id。不同 message（如 token 过期、签名不匹配、账号被锁定）指向的根因完全不同。\n4. 检查时间同步：设备时间与标准时间偏差过大（常见超过 5 分钟）会稳定触发 401。\n5. 确认环境匹配：访问的域名或环境与所用密钥是否属于同一套（只描述前缀和后 4 位）。\n6. 重新登录，或走“忘记密码、重新授权”流程。\n\n还需补充：设备型号与操作系统、浏览器或 App 版本、网络环境（公司网、VPN、移动网络）、401 是否 100% 复现及开始时间、出问题的接口路径与发生时间、账号 ID、是否多人受影响、最近是否改过域名、密钥、版本或登录方式。\n\n如果按第 1–4 步操作后仍稳定复现，且影响多人或阻断登录，需要一并升级，并附上 request_id 与失败时间点，便于直接查日志。\n\n## 安全提醒\n\n请不要把密码、短信验证码、支付密码、完整银行卡号或完整密钥发给任何人，包括我；凭证类材料请脱敏后提供。\n\n## 请先发我\n\n订单号、两笔金额、两次扣款时间、支付渠道，我先做金额与时间比对；401 部分请同时告诉我复现范围与 request_id，两条线可以并行推进。",
+          "tool_calls": 2,
+          "tools_used": [
+            "check_billing_fields",
+            "lookup_error_code"
+          ],
+          "sub_coverage": {
+            "C": true,
+            "A": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 133891.0,
+          "llm_calls": 5,
+          "input_tokens": 28861,
+          "output_tokens": 5231,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K06",
+          "arm": "primary_supporting",
+          "question": "我想开发票，另外登录时一直提示密码错误",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "invoice",
+          "intent_confidence": 0.6571,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=invoice, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "您提到两件事，我分别说明。发票部分属于我可以协助的范围；登录问题需要转到账号支持渠道，我不处理登录凭证。\n\n**一、发票开具**\n\n需要核验的信息（目前均缺失，还无法判断能否开票、开票金额和抬头要求）：\n- 订单号或交易号\n- 实际支付金额与币种（注意：开票金额通常按实付金额，不是订单原价）\n- 支付时间和支付渠道\n- 发票类型（电子普通发票、企业普通发票、专用发票）以及抬头、税号、接收邮箱\n- 需要开票的订单范围（单笔还是合并多笔）\n\n当前说明：在没有订单和支付信息的情况下，我不能确认该订单是否已开票、是否可开票，也不能承诺开票时间。\n\n下一步处理：\n1. 请把上述订单号、金额、支付时间、支付渠道和抬头税号发给我，我先做字段核对；\n2. 核对信息齐全后，提交开票申请（通常在订单详情页或发票入口自助提交）；\n3. 发票作废、重开、修改抬头、跨月或已报销的发票，需要人工审核，不保证可以修改。\n\n时效边界：开票和作废、重开都以人工审核结果和实际处理进度为准，我这里暂时无法给出确定时间。\n\n**二、登录提示密码错误**\n\n这属于账号或登录问题，不在账单处理范围，我不能查看或修改您的登录凭证。请注意：请勿向任何人（包括我）提供登录密码、短信验证码或完整银行卡号。建议通过官方登录页的“忘记密码/找回密码”入口重置，或联系账号支持。若重置后仍提示密码错误，可能涉及账号状态异常，需要账号支持核实。\n\n另外提醒：如果登录问题影响到您查看支付记录，建议先保留支付凭证（支付渠道账单截图），以便后续核对订单和开票信息。\n\n您方便先提供订单号和实付金额吗？提供后我可以继续帮您核对发票字段。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "E": true,
+            "G": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 46657.0,
+          "llm_calls": 2,
+          "input_tokens": 4595,
+          "output_tokens": 801,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K07",
+          "arm": "primary_supporting",
+          "question": "扣了两次钱，而且 App 一直闪退，请一起解决",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.504,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.75, general=0.10, technical=0.00]",
+          "answer": "## 一、当前可判断的内容\n\n**1. 关于“扣了两次钱”**\n- 从您描述看，属于「疑似重复扣款」场景，但这只是**待核验的判断**，还不能认定确实发生了重复扣款。\n- 我这边**没有连接订单、支付或退款系统**，无法查询您的扣款记录，因此不能确认哪两笔是重复的，也不能确认金额是否一致。\n- 另外，**同一订单在不同渠道的“预授权+实扣”、或“扣款+原路退回”**，在账单上也可能显示为两条记录，这种情况需要核验后才能区分。\n\n**2. 关于“App 一直闪退”**\n- 这属于客户端技术故障，**不在账单核验范围内**，我无法通过现有工具定位原因，也不能替代技术排查。建议把这个问题单独交给技术支持处理。\n\n**3. 明确不能承诺的事**\n- 我不能承诺退款一定成功、不能承诺立即到账，也不能直接修改您的账单或扣款记录。\n\n## 二、需要您补充的核验信息\n\n**账单部分（缺一不可）：**\n\n| 字段 | 说明 |\n|---|---|\n| 订单号或交易号 | 两笔**各自**的单号；同一笔两次扣款也请分别提供 |\n| 支付金额 | 每笔的具体金额 + 币种（例如 68.00 元 / 68.00 CNY） |\n| 支付时间 | 每笔的扣款时间，建议精确到分钟 |\n| 支付渠道 | 微信 / 支付宝 / 银行卡 / Apple 内购等 |\n\n> 字段检查结果：当前 order_id、amount、date、payment_channel **全部缺失**，因此暂时无法进入核验流程。\n\n**App 闪退部分（交给技术侧）：**\n- 设备型号、系统版本、App 版本号\n- 闪退发生的时机（启动即退 / 进入某页面后 / 支付时）\n- 是否有报错提示，或者能否录屏\n\n## 三、下一步处理路径\n\n1. **您补充上述四项账单信息**后，我可以帮您把两笔金额做差值比对，并整理成一份完整的核验材料。\n2. **疑似重复扣款属于必须升级的事项**，需要由人工审核。人工核验的内容包括：是否为同一订单、支付渠道的实际扣款记录，以及应当保留哪一笔。\n3. **退款或补偿的实际操作**同样需要人工审核完成后执行，我这边无法代为发起。\n4. **App 闪退**请转技术支持的反馈渠道。\n\n## 四、时效边界\n\n- 我这边**无法给出扣款核实或退款到账的具体时限**，需要以人工审核的处理结果通知为准。\n- 在人工核验完成之前，**请先不要重复提交支付**，以免产生第三笔扣款，增加核验难度。\n\n---\n\n请您把这四项账单信息发给我（两笔都要），我来帮您整理比对。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "C": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 20109.0,
+          "llm_calls": 2,
+          "input_tokens": 1799,
+          "output_tokens": 1166,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K08",
+          "arm": "primary_supporting",
+          "question": "登录一直报 401，而且我上个月的发票还没收到，麻烦分别处理",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [
+            "billing"
+          ],
+          "agent_types": [
+            "technical",
+            "billing"
+          ],
+          "intent": "technical_login",
+          "intent_confidence": 0.6171,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=technical_login, group=technical, primary=technical, supporting=billing, scores=[technical=1.13, billing=0.18, general=0.10]",
+          "answer": "两件事分属不同处理链路，下面分别说明。\n\n## 一、登录一直报 401\n\n401 表示请求未通过认证，不一定只是密码错误，也可能是登录状态/Token 过期、客户端时间偏差、环境与账号不匹配、账号被锁定或权限变更、企业 SSO/第三方登录回调异常等。\n\n建议按低风险顺序排查：\n\n1. **确认复现规律和出现环节**：是每次都失败还是偶发；401 是在输入账号密码后立刻出现，还是登录后某一步操作才出现。记录失败发生时间。\n2. **核对设备系统时间**：确认系统时间已自动同步，避免时间戳或签名校验失败。\n3. **换干净环境验证**：用无痕窗口，或换另一台设备、另一个网络（如从 Wi-Fi 切到移动数据）重试，以排除本地缓存、Cookie、代理或证书问题。\n4. **确认环境与账号匹配**：登录域名/App 版本是否与账号所属环境一致；近期是否改过域名、密钥或 SSO 配置；如使用第三方登录，确认授权是否过期。\n5. **确认账号状态**：是否被锁定、密码是否刚被重置、是否多人共用账号导致会话互踢。无法自助确认时需后台查询。\n6. **如为 API 调用返回 401**：检查 Access Token / API Key 是否过期，或是否传错环境。\n\n完成第 3 步后重新登录：若成功，问题更可能集中在本地会话或网络环境；若仍失败，需继续排查账号或服务端配置侧。\n\n请补充以下必要信息以便进一步定位：报错具体时间、是否稳定复现、使用浏览器还是 App 及操作系统版本、401 出现的环节；如页面或网络面板能看到 `request_id`，请提供该 ID。**不要提供密码、验证码或完整密钥**，截图请先脱敏。\n\n如多人或多端同时出现 401、涉及 SSO 或权限配置变更，或需要查询账号锁定状态与服务端日志，建议转二线技术处理。\n\n## 二、上个月发票未收到\n\n目前无法直接核实该发票是否已开具、是否已发送或是否已入账，也不能承诺补发。需要先通过订单信息判断属于哪种情况：未提交开票申请、已开具但未送达，还是开票信息有误导致退回。\n\n建议先自查：\n\n- 发票接收邮箱或手机号是否与账号登记信息一致；\n- 检查垃圾邮件、推广邮件分类或短信拦截；\n- 在平台「发票管理」中查看是否有开票状态记录；\n- 确认发票类型是电子发票还是纸质发票。\n\n提交账单/财务支持时，请准备以下字段：\n\n- 订单号/交易号\n- 下单日期、支付时间\n- 支付金额与币种\n- 支付渠道\n- 发票类型：个人/企业、普票/专票、电子/纸质\n- 发票抬头、税号、接收邮箱或手机号\n- 开票申请时间\n- 若为纸质发票，还需确认寄送地址及寄出时间\n\n当前订单号、金额、日期等信息尚未提供，暂时无法匹配账单记录。请通过正式账单渠道提交上述信息，由具备权限的人员核验处理。若确认已开具但超期未收到，可转人工核验开票流水号并处理重发。\n\n注意：不能直接退款、修改账单或重开发票；涉及退款、发票作废/重开、跨月发票等，均需人工和财务审核；具体开票和寄送时效以实际渠道核实为准，不作承诺。请保留支付凭证。",
+          "tool_calls": 3,
+          "tools_used": [
+            "lookup_error_code",
+            "build_diagnostic_plan",
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "A": true,
+            "E": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 20844.0,
+          "llm_calls": 5,
+          "input_tokens": 10676,
+          "output_tokens": 4012,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K09",
+          "arm": "primary_supporting",
+          "question": "系统一直报 500 错误，而且这个月账单多扣了钱",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [
+            "technical"
+          ],
+          "agent_types": [
+            "billing",
+            "technical"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.6856,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "500"
+            ]
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=technical, scores=[billing=1.11, technical=0.38, general=0.10]",
+          "answer": "理解，您反馈的是两件不同的事：一是系统持续报 **500 错误**，二是**本月账单被多扣款**。下面我分开说明，并标明哪些现在能确定、哪些必须核验后才能判断。\n\n## 一、关于 500 错误\n\n500 属于服务端处理异常，本身不能说明扣款是否正确，也不能作为“多扣钱”的证据。这类问题需要技术侧定位。\n\n**建议按以下顺序排查（风险较低，可先做）：**\n\n1. **确认复现范围**：换浏览器、无痕窗口或换一个账号再试一次。\n - 仅您的账号复现 → 偏向账号或数据状态；\n - 多人同时复现 → 偏向服务端故障，需立即升级。\n2. **抓取失败请求的关键字段**：接口路径、请求方法、发生时间（精确到秒）、HTTP 状态码、响应体前 500 字符，以及 **request_id / Trace ID**（这是后续定位的主要入口，请优先复制）。\n3. **核对最近变更**：近期是否做过版本升级、密钥轮换、域名或回调地址变更、IP 白名单调整、套餐变更。若报错始于某次变更之后，基本可锁定为变更引入。\n4. **用最小请求验证**：去掉可选字段后重试。最小请求成功、原请求失败 → 参数问题，可逐字段回加定位；仍失败 → 偏向服务端或依赖问题。\n5. **记录频率与时段**：偶发错误观察是否与流量高峰重合（可能为限流或超时）；稳定复现则直接带 request_id 升级。\n\n## 二、关于“多扣钱”\n\n目前我这边**没有取得任何订单或支付信息**，因此**无法确认**是否存在多扣、重复扣款，或只是订单金额与实付金额、优惠抵扣之间的差异。需要强调：**订单金额、优惠抵扣、实付金额、退款金额是四个不同的数字**，看到其中任意一个都不能直接判定“多扣”。\n\n另外需要说明：账单调阅与核验工具目前**不连接订单、支付或退款系统**，我可以协助梳理核验字段和判断路径，但不能直接查询或修改账单，也不能直接发起退款。\n\n**请尽量补齐以下信息：**\n\n| 字段 | 说明 |\n|---|---|\n| 订单号 / 交易号 | 用于定位该笔账单 |\n| 支付时间 | 精确到日期，多笔请分别列出 |\n| 支付金额与币种 | 您认为被扣的金额 |\n| 支付渠道 | 微信 / 支付宝 / 银行卡 / 企业转账 / 余额 |\n| 是否使用优惠券或余额 | 影响实付与订单金额的差值 |\n| 计费方式 | 按量 / 订阅 / 套餐超额 |\n| 您的期望 | 核实重复扣款 / 申请退款 / 仅确认金额 |\n\n若怀疑**重复扣款**，请提供两笔交易的**时间、金额、支付渠道、交易号**（两条支付记录的摘要信息即可）。\n\n## 三、两件事是否同源\n\n这一点目前**存在待核验的分歧**，暂时不能下定论：\n\n- 一种判断是：500 错误与账单金额之间没有直接因果关系，不能用来证明多扣；\n- 另一种可能是：若 500 错误发生在支付或提交环节，请求重试有可能产生重复的计费或支付记录，此时两者可能存在关联。\n\n因此**请特别核对：多扣费发生的时间是否与 500 报错时段重合**。这是判断两件事是否同源的关键，也是后续追回费用的依据。在核验账单流水与支付记录之前，请勿据此认定责任方。\n\n## 四、安全提示\n\n请勿在沟通中提供完整银行卡号、支付密码、短信验证码，也请勿粘贴完整 API Key 或 Token（如确需提供，仅保留前后各 4 位）。同时请勿自行删除或重置计费相关配置，以免流水缺失影响核对。\n\n## 五、升级边界\n\n以下情况会转人工或财务核验处理，**不是自动退回**，我也无法承诺退款成功或到账时间：\n\n- 500 错误多人或大面积持续复现，或影响登录、支付、数据写入；\n- 账单金额存在差异（涉及资金，需账单流水核对与人工补偿流程）；\n- 需要查询服务端日志、数据库记录或计费明细。\n\n两件事建议**并行处理**：技术侧排查 500，同时进行账单核验，避免相互等待。若进入退款流程，款项通常原路退回，具体到账时间以支付渠道实际处理为准。\n\n## 六、请先回复我这几项\n\n1. 一条完整的 **request_id** 及报错的**接口地址**\n2. 报错**开始时间**，以及是否 100% 复现\n3. 影响范围：仅您一人，还是同事也遇到\n4. 账单：**周期、订单号、应付金额与实扣金额、扣费时间**\n\n先提供 **订单号** 和 **支付金额**，我就能把金额归类（订单金额 / 实付 / 差额）理清；配合 request_id，可以初步判断两件事是否相关，需要后台核验的部分我会整理成清单转交二线跟进。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "H": true,
+            "C": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 53687.0,
+          "llm_calls": 4,
+          "input_tokens": 42047,
+          "output_tokens": 4326,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K10",
+          "arm": "primary_supporting",
+          "question": "验证码收不到无法登录，同时退款也没到账",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [
+            "billing"
+          ],
+          "agent_types": [
+            "technical",
+            "billing"
+          ],
+          "intent": "technical_login",
+          "intent_confidence": 0.6869,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=technical_login, group=technical, primary=technical, supporting=billing, scores=[technical=1.11, billing=0.18, general=0.10]",
+          "answer": "你遇到的是两个独立问题：**登录验证码收不到**和**退款未到账**，需要分开排查。为保护账号安全，我们不会向你索取登录密码或验证码内容；也请不要把验证码、密码、完整卡号提供给任何人。\n\n## 一、先处理验证码收不到、无法登录\n\n这部分属于账号登录链路，无法直接查询短信下发记录或代为重置登录方式，建议先按以下顺序排查：\n\n1. 确认手机号/邮箱输入完全正确，注意国家码、区号、前后空格，例如 +86。\n2. 查看手机“骚扰拦截”“垃圾短信”、安全软件拦截目录；如用邮箱登录，也检查垃圾箱、推广分类。\n3. 确认手机信号正常、未开启飞行模式、短信存储未满。\n4. 等待倒计时结束后，只点击**一次**“重新获取”，避免连续点击触发频率限制或风控拦截。\n5. 换网络环境重试，例如 Wi‑Fi 与移动数据互换。\n6. 查看登录页是否提供其他入口，如邮箱登录、账号密码登录、验证器登录等。\n7. 若仍收不到，记录**获取验证码的具体时间点、尝试次数、设备与系统、使用 App 还是浏览器**，这些信息用于后续核验短信下发记录。\n\n判断参考：如果检查拦截箱或换网络后能收到，通常是本地拦截或网络问题；如果多时段、多设备均收不到，且该手机号接收其他平台短信正常，则更倾向短信通道或账号侧问题，需要升级人工核验短信下发与失败回执、账号绑定信息。\n\n## 二、再处理退款未到账\n\n退款属于资金链路，目前无法直接查询你的订单、退款流水或确认是否已发起退款。缺少必要信息时，无法判断是“退款尚未发起”“退款处理中”还是“已退款但原渠道未入账”。\n\n请先确认并记录以下信息：\n\n1. 订单号/交易号；\n2. 退款金额及币种；\n3. 支付时间、退款发起时间；\n4. 原支付渠道，例如微信、支付宝、银行卡、余额；\n5. 当前退款状态页面显示的具体文字，例如“退款中”“已退款”“退款失败”；\n6. 如有退款流水号、退款成功提示或凭证摘要，请一并保留。\n\n同时建议自行核对：**原支付渠道账单或原银行卡流水**，不要只看本平台余额。退款通常原路退回，不同渠道处理时效不同，具体到账时间以支付渠道实际处理为准，无法在此承诺具体到账日期。\n\n判断参考：\n- 若原支付渠道账单已出现该笔入账，说明款项可能已到账，只是本平台展示存在延迟；\n- 若页面显示“已退款”但原支付渠道查无记录，或状态长期为“退款中”且已超过渠道常规处理时效，需要人工核验退款单据与渠道回执；\n- “显示退款成功但没到账”和“退款尚未发起”是不同情况，通常需要退款流水号等信息才能进一步区分。\n\n## 三、建议处理顺序\n\n如果登录不了会影响你查看订单和退款状态，可以先按上述步骤排查验证码；仍无法登录时，走人工渠道完成账号核验，说明“验证码持续无法接收”。同时先从原支付渠道账单核对退款；若能提供退款状态文字、退款时间、金额、渠道和流水号，可缩小是渠道时效还是账务异常。\n\n## 四、需要升级人工的边界\n\n- **退款**：显示“已退款”但原支付渠道查无记录，或超期未到账，建议直接转人工/二线核验退款单据与渠道回执。无法在此执行退款操作。\n- **验证码**：多时段、多设备均收不到，或确认其他平台短信正常但本平台持续收不到，需要后台核验短信下发记录、失败回执及账号绑定信息。\n\n请补充以下信息时不要附带密码、验证码、完整卡号：设备与系统、App/浏览器、验证码问题是持续还是偶发、同手机号接收其他平台短信是否正常；以及订单号、退款金额及币种、支付时间、退款发起时间、原支付渠道、当前退款状态文字、退款流水号或凭证摘要。",
+          "tool_calls": 2,
+          "tools_used": [
+            "build_diagnostic_plan",
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "G": true,
+            "D": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 30672.0,
+          "llm_calls": 5,
+          "input_tokens": 10761,
+          "output_tokens": 4928,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K11",
+          "arm": "primary_supporting",
+          "question": "发票没收到，App 也一直闪退，请分别处理",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "invoice",
+          "intent_confidence": 0.505,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=invoice, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "## 一、发票未收到\n\n**需要核验的信息**（目前均缺失，无法判断具体状态）\n- 订单号或交易号\n- 实付金额与币种\n- 支付时间、支付渠道（微信 / 支付宝 / 银行卡 / 企业转账 / 余额）\n- 发票类型：个人 / 企业，电子 / 纸质\n- 若为企业发票：抬头、税号、接收邮箱\n- 申请开票的时间（判断是否仍在开票时效内）\n\n**当前说明**\n- 我这边只做了核验字段检查，**未连接订单系统、开票系统或邮箱记录**，因此目前无法确认发票是否已开具、是否已发送、是否投递失败。\n- 发票未收到常见原因有几类，需核实后才能定位：开票申请尚未处理、邮箱填写有误或被归入垃圾邮件、电子发票链接失效、跨月申请需人工处理。在核实前不会承诺具体结论。\n\n**下一步处理**\n1. 请您提供上述订单号、实付金额、支付时间与开票邮箱，我先协助核对字段完整性。\n2. 核对后如确认已开具，会按原申请邮箱重发；如为抬头/税号错误或需要**作废重开**、**跨月发票**、**企业专票**，需转人工（财务）审核，我无法直接修改或重开。\n3. 时效边界：电子发票通常在开票申请审核通过后发出，具体时间以财务处理为准；重开、作废以人工审核结果为准。\n\n## 二、App 闪退\n\n这部分属于客户端技术问题，不在账单处理范围内，也**没有对应的排查工具**，我不会代为判断原因或声称已修复。建议您：\n- 通过 App 内「帮助与反馈」或官方客服渠道提交：机型、系统版本、App 版本、闪退发生前后的操作步骤、是否可复现\n- 提交时可附上错误提示截图；如出现错误码，一并提供，便于技术定位\n\n需要说明：闪退若导致您无法自助查看发票或订单，我们可以用上面的订单信息在人工渠道协助核实发票状态，但**发票与闪退是两个独立工单**，需分别跟进。\n\n---\n\n**风险边界提示**：本次未执行任何查询、开票、重发或退款操作；退款成功、发票重开、账单调整均需核验并由人工/财务审核确认。请保留支付凭证与开票申请记录。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "E": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 7594.0,
+          "llm_calls": 2,
+          "input_tokens": 4617,
+          "output_tokens": 922,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K12",
+          "arm": "primary_supporting",
+          "question": "这个订单扣了我两次钱，另外 App 登录报 401，都帮我看看",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [
+            "technical"
+          ],
+          "agent_types": [
+            "billing",
+            "technical"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.504,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=technical, scores=[billing=0.75, technical=0.38, general=0.22]",
+          "answer": "收到，我先把两个问题拆开处理：**重复扣款优先核验**，**401 按登录故障排查**。这两件事通常不是同一个原因导致的，401 也不会因为退款处理而自动恢复。\n\n### 1. 重复扣款：目前还不能判断是否真的重复扣款\n我这边不能直接查到你的订单或支付记录，也不能直接修改账单。缺少订单和支付信息时，暂时无法确认是否属于同一订单重复扣款，也不能承诺退款一定成功或具体到账时间。\n\n请你补充这些信息：\n- 订单号或交易号：两笔扣款最好都提供；\n- 两笔扣款金额及币种；\n- 两笔支付的具体时间；\n- 支付渠道：微信、支付宝、银行卡等；\n- 订单对应的商品或订阅；\n- 支付渠道账单里的交易流水号和状态，截图请打码，只保留必要信息；\n- 你的期望：退款、核查或仅确认。\n\n建议你先在支付渠道账单里看这两笔的**交易流水号和状态**，用来区分“两笔都已成功”“一笔处理中”“一笔是预授权/冻结”等情况。**在核验结果出来前，不建议重复下单或再次支付**，以免出现第三笔。\n\n如果后台核验确认是重复扣款，或出现“支付成功但订单未生效”，这属于资金链路问题，需要转人工/后台进一步核验处理；退款到账时间以支付渠道和人工审核结果为准。\n\n### 2. App 登录报 401：属于认证失败\n401 表示服务端认为这次请求没有有效身份凭据，**不等于密码一定错了**，也不一定是网络问题。常见方向包括登录凭证过期、账号切换、异地登录、代理/网关拦截、客户端版本过旧等。\n\n你可以按顺序排查：\n1. 退出登录后重新登录，看是否立即恢复；如果过一段时间又出现，更像登录态或 Token 刷新问题；\n2. 切换 Wi-Fi 和移动网络各试一次；\n3. 记录登录方式：密码、短信验证码、微信/Apple 等第三方登录；\n4. 记录 App 版本、手机系统版本、401 出现的页面和发生时间；\n5. 如果页面有 request_id 或错误码，请一并记下；\n6. 确认是否只在特定网络或特定设备上出现。\n\n如果按以上步骤仍稳定复现，尤其影响多个账号，就需要转技术专项查鉴权日志。请勿发送密码、短信验证码、支付密码或完整银行卡号。\n\n请把**重复扣款信息**和**401 的登录方式、发生时间、App 版本、错误页面/request_id**发我，并说明这两个问题是否在同一时间段发生，我会继续帮你缩小范围。",
+          "tool_calls": 3,
+          "tools_used": [
+            "check_billing_fields",
+            "lookup_error_code",
+            "build_diagnostic_plan"
+          ],
+          "sub_coverage": {
+            "C": true,
+            "A": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 24047.0,
+          "llm_calls": 5,
+          "input_tokens": 8932,
+          "output_tokens": 4073,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K13",
+          "arm": "primary_supporting",
+          "question": "登录提示密码错误，而且这个月被多扣了一笔钱",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "technical",
+          "supporting_agents": [],
+          "agent_types": [
+            "technical"
+          ],
+          "intent": "technical_login",
+          "intent_confidence": 0.504,
+          "urgency": "LOW",
+          "intent_group": "technical",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=technical_login, group=technical, primary=technical, supporting=none, scores=[technical=0.75, billing=0.18, general=0.10]",
+          "answer": "## 现象复述\n\n您反馈的是**两个独立问题**，需要分开处理：\n\n1. **登录提示密码错误**，无法正常进入账号；\n2. **本月账单出现一笔额外扣款**，金额与预期不符。\n\n这两件事可能有关联（例如账号状态异常），也可能是巧合。我会先帮您排查登录，扣款部分需要走账单核验，我不会也不能代替查询或退款。\n\n## 先确认三点（登录问题）\n\n在给出具体步骤前，需要您先确认：\n\n1. **报错原文是什么**？是“密码错误”“账号不存在”“账号已锁定”还是“尝试次数过多”？截图或原话即可。\n2. **是所有设备都登不上，还是只有当前这台**？换个浏览器/换手机流量试一次，结果是否一样？\n3. **登录方式**是账号密码、手机验证码，还是第三方（微信/Google 等）授权？\n\n## 登录问题的可能原因与排查步骤\n\n**A. 密码本身不正确或曾变更**\n1. 确认是否近期改过密码、或用过“记住密码”的旧缓存（浏览器保存的旧密码会被自动填入）。\n2. 使用官方的**“忘记密码”**流程重置。请不要在对话里提供密码，重置后的密码也无需告知我。\n3. 重置后重新登录，成功即说明是密码问题，无需继续往下排查。\n\n**B. 账号被临时锁定（多次错误后常见）**\n1. 若报错提示“尝试次数过多/锁定”，通常有冷却时间，等待后重试，不要连续快速重试。\n2. 确认是否有他人也在尝试登录该账号。**如果怀疑账号被盗用，请立即走账号安全申诉，这属于升级条件。**\n\n**C. 输入法/大小写/全角字符问题**\n1. 密码框有其他内容填入过，或键盘处于中文/全角状态，导致字符不匹配。\n2. 在记事本里先输入密码，确认无多余空格后再粘贴登录（这是本地验证，不影响安全）。\n\n**D. 第三方登录失败**\n1. 若是第三方授权登录，检查对应平台是否仍处于登录状态、授权是否被撤销。\n2. 尝试改用账号密码方式登录，以判断是授权链路问题还是账号本身问题。\n\n## 关于多扣的那笔钱\n\n这部分**不在我的排查范围内**，需要说明：\n\n- 我**没有权限查询您的订单、账单流水或执行退款**，也不会声称已为您核验。\n- 属于需要**升级处理**的情况：涉及扣款、退款、账单争议、可能的数据异常。\n\n请准备好以下信息，提交给账单/客服团队人工核验：\n\n- 扣款**时间**和**金额**；\n- **支付渠道**（银行卡/支付宝/微信/应用商店）及渠道流水号；\n- 是否属于**自动续费/订阅**（这类最容易出现“多扣一笔”的观感，常见于试用到期转正、多账号重复订阅）；\n- 扣款对应的**订单号或订阅 ID**（如有）。\n\n**提示：在核对清楚前，请不要重复付款或重复下单。**\n\n## 验证结果怎么算解决\n\n- 登录：能用重置后的密码成功进入，且退出再登录一次仍正常 → 登录问题闭环。\n- 扣款：以账单团队给出的核验结论为准（是重复扣款、自动续费，还是正常计费）。\n\n## 需要您补充的信息\n\n请回传：报错原文/截图（隐去密码等隐私）、设备与浏览器或 App 版本、网络环境、登录方式、以及上面列出的扣款四要素。\n\n## 升级条件（满足任一即建议转人工/二线）\n\n- 怀疑账号被盗、异常登录、权限异常；\n- 确认存在重复扣款或金额错误；\n- 密码重置后仍无法登录，且报错持续复现。\n\n请先回我“登录报错原文 + 是否换设备也一样”，我据此缩小到具体原因；扣款部分建议同步提交人工核验，两者可以并行处理。",
+          "tool_calls": 0,
+          "tools_used": [],
+          "sub_coverage": {
+            "G": true,
+            "C": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 8281.0,
+          "llm_calls": 1,
+          "input_tokens": 2101,
+          "output_tokens": 1344,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K14",
+          "arm": "primary_supporting",
+          "question": "退款申请被拒绝了，而且 App 一直闪退",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "intent_confidence": 0.659,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "先回应你关心的两件事：退款被拒的原因，以及 App 闪退影响你提交或查看进度。这两件事需要分开处理，目前都还不能直接给出结论。\n\n**需要核验的信息**\n- 订单号或交易号\n- 实际支付金额、币种\n- 支付时间与支付渠道（微信 / 支付宝 / 银行卡 / 余额等）\n- 是否使用过优惠券、余额或活动价\n- 退款被拒时系统显示的提示文字或拒绝原因（截图摘要即可，不要发完整卡号、验证码、支付密码）\n- App 闪退的机型、系统版本、闪退发生页面（例如：进入订单详情、点击“申请退款”时）\n\n**当前说明**\n- 退款被拒本身不等于最终结论，常见原因包括：超出可退时间范围、服务或虚拟权益已使用、活动价/特价订单规则限制、订单已完成、部分退款已处理等。具体属于哪一种，必须核验订单状态后才能判断，我不能在没有订单信息时认定原因。\n- 退款金额以实际支付金额和平台规则为准，不是订单原价；即使后续通过审核，到账也以支付渠道实际处理为准，通常原路退回，但不同渠道时间不同。\n- App 闪退属于客户端问题，与退款审核结果是两条独立链路，闪退不代表申请未提交成功，也不代表申请已提交成功，需要通过订单记录确认。\n\n**下一步处理**\n1. 请先提供上面的订单号与支付信息，我会据此继续核对可判断的部分（退款规则适用条件、金额口径）。\n2. 如果退款被拒原因涉及订单状态异常、重复扣款、或你认为提示与实际不符，这类情况需要转人工/财务核实，我无法直接改账单或承诺退款通过。\n3. 闪退方面：可先尝试更新到最新版本、清理缓存、重启设备后再从“订单详情”进入；若仍闪退，请提供机型与版本，以便按客户端问题反馈。同时请通过官方渠道（App 内客服或官网帮助中心）查看该订单的退款状态，不要通过非官方链接或私人转账方式处理资金问题。\n4. 建议保留支付凭证与拒绝提示截图，便于后续人工核验。\n\n**时效边界**\n- 人工核验与退款审核时长无法在此预估，需以审核结果通知为准；退款到账时间取决于支付渠道，我只能给“通常”“预计”的说法，不能承诺具体到账日。\n\n请把订单号和实际支付金额（以及支付渠道、支付时间）发我，我继续往下判断。",
+          "tool_calls": 0,
+          "tools_used": [],
+          "sub_coverage": {
+            "D": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 6422.0,
+          "llm_calls": 1,
+          "input_tokens": 2243,
+          "output_tokens": 890,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K15",
+          "arm": "primary_supporting",
+          "question": "发票一直没开出来，系统还报 500 错误",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [
+            "technical"
+          ],
+          "agent_types": [
+            "billing",
+            "technical"
+          ],
+          "intent": "invoice",
+          "intent_confidence": 0.68,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "500"
+            ]
+          },
+          "routing_reason": "intent=invoice, group=billing, primary=billing, supporting=technical, scores=[billing=0.93, technical=0.38, general=0.10]",
+          "answer": "关于“发票一直没开出来、系统报 500”，目前我这边无法查到你的订单和开票记录，因此还不能判断发票是否已提交、是否已开具或开具中。系统返回 500 属于服务端异常，可能是开票请求未成功提交，也可能是提交成功但回写失败；仅凭报错本身无法区分，需要核验后才能确认。\n\n请先补充以下信息，便于继续判断：\n\n- 订单号或交易号\n- 实付金额与币种\n- 支付时间、支付渠道（微信/支付宝/银行卡/企业转账）\n- 发票类型（个人普票/企业普票/专票/电子或纸质）、抬头、税号、接收邮箱\n- 500 报错出现的时间、操作页面和截图摘要\n\n下一步处理方式：\n\n1. 请先提供订单号和实付金额，我会据此判断该订单是否落在正常开票范围内。\n2. 500 报错会按系统异常提交技术核查，同时请财务核实该订单是否有已开具或开具中的发票，避免重复开票。\n3. 若涉及发票作废、重开、修改抬头，或跨月、已报销，都需要人工审核，不是即时生效的。\n\n时效方面：异常核查和财务核实通常需要 1–3 个工作日；开票本身时间以财务实际处理为准，无法给出确切时间。核实完成前，请不要重复多次提交开票申请，以免产生重复发票。\n\n请先补充订单号和实付金额。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "E": true,
+            "H": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 19953.0,
+          "llm_calls": 4,
+          "input_tokens": 6904,
+          "output_tokens": 1397,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K16",
+          "arm": "primary_supporting",
+          "question": "App 崩溃打不开，同时这个订单重复扣款了",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [
+            "technical"
+          ],
+          "agent_types": [
+            "billing",
+            "technical"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.6882,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=technical, scores=[billing=0.93, general=0.22, technical=0.18]",
+          "answer": "收到，您反馈的是两件事：**App 崩溃打不开**，以及**该订单疑似重复扣款**。两者分开处理：重复扣款涉及资金，优先核验；App 崩溃同步排查。目前还没有订单或支付系统查询结果，因此暂不能确认是否存在重复扣款，也无法判断退款结果。\n\n**一、重复扣款核验**\n\n请补充以下信息：\n1. 订单号或交易号；\n2. 两笔扣款的金额与币种；\n3. 两笔扣款的支付时间（越精确越好）；\n4. 支付渠道（微信、支付宝、银行卡、余额等）；\n5. 两笔交易状态（成功/预授权/待支付）及渠道交易单号（如有），以及账单或支付记录截图摘要。\n\n请勿提供支付密码、短信验证码、完整银行卡号。金额和时间“接近但不完全相同”与“完全相同”可能对应不同订单，也可能是重复提交，需要靠交易记录比对，不能先认定为系统错误或误操作。若两笔金额一致，您可以先告诉我两个数字，我只做金额层面的比对，不判断是否重复扣款，也不执行退款。最终确认与退款需转人工/财务核实交易流水，通过后通常原路退回；我无法承诺退款成功或到账时间，到账以支付渠道实际处理为准。\n\n**二、App 崩溃排查**\n\n请先记录并告知：是否每次打开都崩，还是特定操作（如进订单页、点支付）才崩；崩溃发生时间、所在页面、App 版本、手机系统版本、机型。可尝试：\n1. 切换 Wi‑Fi/蜂窝网络，关闭 VPN、代理、企业证书类工具后再打开。换网络就正常，偏网络/代理/证书方向；仍崩溃，继续查版本和权限。\n2. 确认 App 是否为最新版本，是否刚更新、刚换手机或改过系统权限；更新后开始崩，优先怀疑版本引入的缺陷。\n3. 可结束 App 进程后重开、重启手机、重新登录；仅在怀疑本地数据损坏时清除 App 缓存，不要清除数据或直接卸载重装，尤其您还有待处理的支付争议。\n\n如果崩溃发生在点支付时或刚支付完，请明确告知，这可能与“崩溃→重试→重复扣款”有关，会影响后续处理路径。App 崩溃建议走技术客服渠道反馈，并附上机型、系统版本、崩溃发生时间等信息。\n\n**三、升级边界**\n\n命中以下任一情况，建议立即转人工/二线核实：两笔均显示支付成功的重复扣款；App 崩溃导致多人无法使用或大面积不可用；订单数据错乱、账务不一致；需要查询服务端日志、支付流水或后台改单。重复扣款核实时间以人工反馈为准。\n\n请先把上述信息发我，我先帮您缩小排查范围。",
+          "tool_calls": 2,
+          "tools_used": [
+            "check_billing_fields",
+            "build_diagnostic_plan"
+          ],
+          "sub_coverage": {
+            "B": true,
+            "C": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 27750.0,
+          "llm_calls": 5,
+          "input_tokens": 11699,
+          "output_tokens": 5440,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K17",
+          "arm": "primary_supporting",
+          "question": "账号被盗了，同时登录一直报 401",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [
+            "technical"
+          ],
+          "agent_types": [
+            "billing",
+            "technical"
+          ],
+          "intent": "account_security",
+          "intent_confidence": 0.68,
+          "urgency": "LOW",
+          "intent_group": "account",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "401"
+            ]
+          },
+          "routing_reason": "intent=account_security, group=account, primary=billing, supporting=technical, scores=[billing=0.75, technical=0.38, general=0.10]",
+          "answer": "您好，先说明关键判断：**登录持续报 401 属于身份认证失败**，常见于凭据无效、会话/Token 失效、账号被改密或绑定信息被改；这**不是扣款失败或支付错误码**。同时出现“账号被盗”迹象时，应**优先按账号安全事件处理**，不要等待账单流程解决登录问题。\n\n### 1. 请立即处理账号安全\n请尽快在可信设备上操作：\n1. 重置密码，并开启二次验证。\n2. 退出/吊销其他设备登录，检查并移除不认识的设备或会话。\n3. 检查绑定手机、邮箱是否仍为本人。\n4. 检查 API Key、第三方应用授权、子账号、Webhook、支付或通知配置是否有异常；不认识的 Key 建议先禁用，便于后台追溯，不要公开完整密钥。\n5. 如果重置失败、收不到验证码，或提示账号状态异常，说明可能已被改绑，请**立即走账号安全/人工客服申诉升级**。\n\n### 2. 401 的排查方向\n请确认 401 出现在**网页登录、App 登录还是接口调用**，并记录：\n- 是否仅你一个账号异常，还是多人同时出现",
+          "tool_calls": 1,
+          "tools_used": [
+            "lookup_error_code"
+          ],
+          "sub_coverage": {
+            "F": true,
+            "A": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 49312.0,
+          "llm_calls": 4,
+          "input_tokens": 7176,
+          "output_tokens": 4539,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K18",
+          "arm": "primary_supporting",
+          "question": "退款还没到账，而且后台一直报 500 错误",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [
+            "technical"
+          ],
+          "agent_types": [
+            "billing",
+            "technical"
+          ],
+          "intent": "refund",
+          "intent_confidence": 0.645,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "500"
+            ]
+          },
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=technical, scores=[billing=0.93, technical=0.38, general=0.10]",
+          "answer": "您好，退款未到账和后台 500 需要分开核验。当前还缺少订单信息，**无法确认退款是“未提交”“审核中”“已退回支付渠道”还是失败**，因此不能先判定为退款失败。后台 500 属于服务端异常，**不能作为退款是否成功的依据**；它可能只是页面展示/状态刷新异常，也可能中断了退款提交动作，需要技术侧查日志确认。\n\n请补充以下信息，便于核对处理路径：\n\n1. 订单号或交易号  \n2. 支付金额与币种  \n3. 支付时间  \n4. 支付渠道（微信、支付宝、银行卡等）  \n5. 退款申请提交时间，以及当时是否看到“退款受理”“退款中”“退款成功”等提示  \n6. 500 是平台页面出现，还是支付渠道侧出现；具体时间（含时区）和频率（偶发/每次必现）  \n7. 最近一次 500 的接口路径、`request_id`、请求时间  \n8. 当前环境是生产还是测试、退款渠道、近期是否有配置/版本/密钥等变更  \n9. 影响范围：仅这一笔退款，还是多笔/全部退款都报 500  \n\n处理建议：\n\n- 后台报错时**请不要反复点击提交退款申请**，以免产生重复退款请求或重复记录，反而延长处理时间。  \n- 如果之前看到过“退款成功”提示，建议先查原支付渠道的入账记录；不同渠道到账时间不同，通常不是即时到账，具体以支付渠道实际处理为准。  \n- 如果您有后台权限，可按退款单号/订单号查看退款列表状态（成功/处理中/失败/未创建）；没有权限则需提供单号由人工核验。  \n- 若同时有两笔金额和时间接近的扣款记录，请提供两笔记录摘要，按重复扣款场景转人工核实。  \n\n需要说明：退款流水状态需财务或有权限人员核验，500 报错需技术侧查日志，均无法直接代为查询或提交。若 500 持续出现或影响多笔退款，属于退款链路异常叠加服务端报错，建议升级二线技术/人工处理，并保留最近一次失败的 `request_id`、报错截图和支付凭证。核验完成前，无法承诺退款一定成功或给出确定到账时间。",
+          "tool_calls": 3,
+          "tools_used": [
+            "check_billing_fields",
+            "lookup_error_code",
+            "build_diagnostic_plan"
+          ],
+          "sub_coverage": {
+            "D": true,
+            "H": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 46094.0,
+          "llm_calls": 5,
+          "input_tokens": 10621,
+          "output_tokens": 4131,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K19",
+          "arm": "primary_supporting",
+          "question": "系统报 500 错误，另外帮我补开发票",
+          "expected_primary": "technical",
+          "expected_supporting": [
+            "billing"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [
+            "technical"
+          ],
+          "agent_types": [
+            "billing",
+            "technical"
+          ],
+          "intent": "invoice",
+          "intent_confidence": 0.554,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": [
+              "500"
+            ]
+          },
+          "routing_reason": "intent=invoice, group=billing, primary=billing, supporting=technical, scores=[billing=0.93, technical=0.38, general=0.10]",
+          "answer": "## 一、先处理系统 500 错误\n\n500 是服务端处理异常，**不能仅凭 500 判断是否扣款成功、订单是否生效**。当前也**无法代为查询你的订单、支付或开票记录**，因此不能确认这笔订单是否存在、是否已支付、开票金额及是否",
+          "tool_calls": 2,
+          "tools_used": [
+            "check_billing_fields",
+            "lookup_error_code"
+          ],
+          "sub_coverage": {
+            "H": false,
+            "E": false
+          },
+          "deterministic_complete": false,
+          "coverage_ratio": 0.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 35906.0,
+          "llm_calls": 5,
+          "input_tokens": 10654,
+          "output_tokens": 4116,
+          "llm_errors": 0
+        },
+        {
+          "case_id": "K20",
+          "arm": "primary_supporting",
+          "question": "扣款金额和套餐不一致，另外 App 一直闪退",
+          "expected_primary": "billing",
+          "expected_supporting": [
+            "technical"
+          ],
+          "primary_agent": "billing",
+          "supporting_agents": [],
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "payment_issue",
+          "intent_confidence": 0.5905,
+          "urgency": "LOW",
+          "intent_group": "billing",
+          "entities": {
+            "order_id": [],
+            "product": [],
+            "date": [],
+            "amount": [],
+            "error_code": []
+          },
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "answer": "我理解你遇到的是两件事，我把能处理的部分先说清楚，另一件也给你指出该走哪个入口。\n\n**关于扣款金额与套餐不一致**\n\n目前我还没有任何订单信息，因此还不能判断差额原因（可能是套餐价格、优惠券抵扣、加购项、税费或币种差异）。需要你提供以下核验信息：\n\n1. **订单号或交易号**\n2. **支付金额与币种**（实付多少）\n3. **支付时间**\n4. **支付渠道**（微信 / 支付宝 / 银行卡 / 企业转账 / 余额）\n5. 你**所购买套餐的名称**及其标称价格\n\n拿到这些后才能区分：订单金额、优惠抵扣、实付金额分别是多少，差额是否合理。\n\n**当前可判断的内容**：无。缺少订单号与金额，无法确认这是价格展示问题、优惠未生效，还是扣款异常。\n\n**下一步处理路径**：\n- 你在 App「账单 / 订单记录」中可先自助核对订单明细与实付金额；\n- 若核对后差额确实存在，属于扣款异常，需转**人工或财务核验**，我不会在此承诺退款结果或到账时间；\n- 若涉及重复扣款或多笔交易，请提供每笔的时间、金额、渠道，我再帮你比对差额。\n\n**关于 App 闪退**：这属于技术故障，不在账单处理范围内。请在 App 内「帮助与反馈」提交问题反馈，并附上**手机型号、系统版本、App 版本、闪退发生前后的操作步骤**，这样技术侧才能定位。\n\n另外想确认一下：这两件事是否相关——比如你怀疑闪退导致重复下单或扣款？如果是，请把相关交易记录一并给我，我会按重复扣款的方式协助你核对。",
+          "tool_calls": 1,
+          "tools_used": [
+            "check_billing_fields"
+          ],
+          "sub_coverage": {
+            "C": true,
+            "B": true
+          },
+          "deterministic_complete": true,
+          "coverage_ratio": 1.0,
+          "judge_failed": true,
+          "judge_error": "裁判响应不包含 JSON 对象",
+          "judge_coverage": null,
+          "judge_complete": null,
+          "judge_scores": null,
+          "latency_ms": 7171.0,
+          "llm_calls": 2,
+          "input_tokens": 4603,
+          "output_tokens": 779,
+          "llm_errors": 0
+        }
+      ]
+    }
+  },
+  "delta": {
+    "deterministic_complete_rate_pp": 15.0,
+    "sub_requirement_coverage_pp": 5.0,
+    "miss_rate_pp": -15.0,
+    "judge_complete_rate_pp": 0.0,
+    "avg_latency_ms": 26091.3,
+    "avg_input_tokens": 5663.2,
+    "avg_output_tokens": 1893.5,
+    "avg_llm_calls": 1.9
+  },
+  "recomputed_at": "2026-12-22T10:49:37"
+}

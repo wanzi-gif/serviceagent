@@ -1,0 +1,30 @@
+# 密钥（.env.example 是占位模板，可以提交）
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# 前端依赖与构建产物
+node_modules/
+dist/
+.vite/
+
+# 运行时数据与向量库（可由 data/knowledge 重建）
+logs/
+*.log
+data/chroma/
+evaluation-results/.chroma-*/
+.chroma*/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,6 @@
+{
+  "http_status": 503,
+  "report": {
+    "detail": "模型服务限流或额度不足，评测已中止: Error code: 429 - {'detail': 'Error code: 429 - We have to rate limit you for model Qwen/Qwen3.8-Flash-Next. If you need higher limits, please consider other (commercial) API providers.'}"
+  }
+}

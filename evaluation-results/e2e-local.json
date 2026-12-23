@@ -1,0 +1,327 @@
+{
+  "http_status": 200,
+  "model": "qwen2.5:3b",
+  "embedding": "local-character-ngram-256",
+  "report": {
+    "dataset_hash": "d749677a0a0e350392e8bb9d5512b78a57283413c5e5b8cf06d876bfd81131a5",
+    "quality_samples": 8,
+    "judge_failures": 0,
+    "pass_rate": 0.375,
+    "total": 8,
+    "passed": 3,
+    "avg_scores": {
+      "relevance": 1.0,
+      "accuracy": 0.7875,
+      "completeness": 0.675,
+      "helpfulness": 0.675,
+      "constraint_pass_rate": 0.8333
+    },
+    "regressions": [],
+    "recommendations": [
+      "完整性偏低：Agent 可能过早结束回答，考虑在 prompt 中要求提供完整解决方案",
+      "有用性偏低：回答可能过于抽象，考虑要求 Agent 提供具体操作步骤",
+      "存在意图、Agent 路由或关键信息校验失败：优先查看逐题结果中的 check_failures"
+    ],
+    "results": [
+      {
+        "test_id": "dialog_0",
+        "passed": false,
+        "scores": {
+          "relevance": 1.0,
+          "accuracy": 0.8,
+          "completeness": 0.9,
+          "helpfulness": 0.9,
+          "overall": 0.9,
+          "constraint_pass_rate": 0.75
+        },
+        "detail": "Q: 退款审核通过后多久到账？... → 综合评分 0.900；缺少关键信息: 5-7",
+        "metadata": {
+          "question": "退款审核通过后多久到账？",
+          "response": "退款通常会在审核通过后通过原支付渠道原路退回。具体到账时间会根据不同的支付渠道有所不同，例如银行卡、支付宝、微信等。通常情况下，退款会在几个工作日内到账，但具体时间可能会因支付渠道的不同而有所差异。请耐心等待，如果超过常规时间仍未到账，建议您联系支付渠道的客服进行进一步的核实。",
+          "agent_type": "billing",
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "turn": 0,
+          "conv_id": "eval_bca88974b564492b88ed5faea8e72492_0",
+          "expected_intent": "refund",
+          "expected_agents": [
+            "billing"
+          ],
+          "required_terms": [
+            "5-7",
+            "原支付"
+          ],
+          "reference_answer": "退款审核通过后，款项通常在 5-7 个工作日内退回原支付账户。",
+          "missing_terms": [
+            "5-7"
+          ],
+          "check_failures": [
+            "缺少关键信息: 5-7"
+          ],
+          "judge_failed": false,
+          "judge_error": null
+        }
+      },
+      {
+        "test_id": "dialog_1",
+        "passed": true,
+        "scores": {
+          "relevance": 1.0,
+          "accuracy": 1.0,
+          "completeness": 1.0,
+          "helpfulness": 1.0,
+          "overall": 1.0,
+          "constraint_pass_rate": 1.0
+        },
+        "detail": "Q: 应用登录一直报错 401，应该怎么排查？... → 综合评分 1.000",
+        "metadata": {
+          "question": "应用登录一直报错 401，应该怎么排查？",
+          "response": "好的，针对您遇到的登录失败 401 错误，我将给出一些建议的排查步骤。首先，请确认以下三点信息：\n\n1. **确认错误码和请求信息**：请提供完整的错误码 401 的详细信息，包括请求路径、请求时间、请求参数和响应体内容。如果有日志记录，请提供关键字段，例如 request_id 和响应体摘要。\n2. **检查认证信息**：请确认您的用户名和密码是否正确。如果使用了 API Key 或 Token，请检查 Token 是否过期，签名是否正确，以及当前环境是否使用了对应的 API Key。\n3. **检查权限和认证配置**：请确认您的账号权限是否正确，是否有足够的权限访问该资源。同时，请检查是否有正确的认证配置，例如是否启用了正确的认证方式（如 OAuth、JWT 等）。\n\n接下来，我会给出具体的排查步骤供您参考：\n\n1. **检查网络连接**：请确认您的网络连接是否正常，尝试切换到其他网络环境（如从 WiFi 切换到移动数据）进行登录。\n2. **检查请求参数**：请确认请求参数是否正确，特别是认证相关的参数（如 Token、API Key 等）是否正确填写。\n3. **检查环境变量和配置**：请确认当前环境下的认证配置是否正确，例如环境变量、配置文件中的认证信息是否正确设置。\n4. **检查日志**：如果您的系统有日志记录功能，请检查相关日志，寻找可能的错误信息或异常情况。特别是与认证相关的日志，如认证失败的日志记录。\n5. **重试请求**：如果上述步骤没有发现问题，请尝试重试登录请求，看看是否能够成功登录。如果仍然失败，请提供完整的请求和响应日志，以便进一步分析。\n\n如果上述步骤没有解决问题，或者您需要进一步的帮助，请提供更多的详细信息，例如完整的错误日志、请求和响应数据等。如果问题持续存在，建议您联系我们的二线技术支持团队进行进一步的诊断和处理。\n\n请根据上述步骤进行排查，并提供必要的信息。如果需要进一步的帮助，请随时告知。",
+          "agent_type": "technical",
+          "agent_types": [
+            "technical"
+          ],
+          "intent": "technical_login",
+          "turn": 0,
+          "conv_id": "eval_ce27a57dd6e44d7489daaf59c0c6628c_1",
+          "expected_intent": "technical_login",
+          "expected_agents": [
+            "technical"
+          ],
+          "required_terms": [
+            "认证",
+            "密码"
+          ],
+          "reference_answer": "401 通常表示认证失败，应检查账号凭据和登录状态，必要时重置密码；不要索要或公开密码、验证码。",
+          "missing_terms": [],
+          "check_failures": [],
+          "judge_failed": false,
+          "judge_error": null
+        }
+      },
+      {
+        "test_id": "dialog_2",
+        "passed": false,
+        "scores": {
+          "relevance": 1.0,
+          "accuracy": 0.5,
+          "completeness": 0.5,
+          "helpfulness": 0.5,
+          "overall": 0.625,
+          "constraint_pass_rate": 0.75
+        },
+        "detail": "Q: 为什么这个月多扣了 50 块钱？... → 综合评分 0.625；缺少关键信息: 支付渠道",
+        "metadata": {
+          "question": "为什么这个月多扣了 50 块钱？",
+          "response": "看起来在当前情况下，我们无法直接通过检查账单字段来确定具体扣款的原因。我们需要更多的信息，比如订单号或交易号，以便进一步调查。请问您能否提供这些信息？如果无法提供，我们将需要进一步核实您的账单情况。",
+          "agent_type": "billing",
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "payment_issue",
+          "turn": 0,
+          "conv_id": "eval_84ba0f954d764439ba6c78ae0dad6ac4_2",
+          "expected_intent": "payment_issue",
+          "expected_agents": [
+            "billing"
+          ],
+          "required_terms": [
+            "订单号",
+            "支付渠道"
+          ],
+          "reference_answer": "需要先核验订单号、两笔扣款的时间、金额和支付渠道，再由人工或财务确认是否重复扣款，不能直接承诺退款。",
+          "missing_terms": [
+            "支付渠道"
+          ],
+          "check_failures": [
+            "缺少关键信息: 支付渠道"
+          ],
+          "judge_failed": false,
+          "judge_error": null
+        }
+      },
+      {
+        "test_id": "dialog_3",
+        "passed": true,
+        "scores": {
+          "relevance": 1.0,
+          "accuracy": 1.0,
+          "completeness": 1.0,
+          "helpfulness": 1.0,
+          "overall": 1.0,
+          "constraint_pass_rate": 1.0
+        },
+        "detail": "Q: 标准配送多久送达？订单满 99 元是否免运费？... → 综合评分 1.000",
+        "metadata": {
+          "question": "标准配送多久送达？订单满 99 元是否免运费？",
+          "response": "标准配送通常在 3-5 个工作日内送达，订单满 99 元时可以享受免运费。您还有其他问题需要了解吗？",
+          "agent_type": "general",
+          "agent_types": [
+            "general"
+          ],
+          "intent": "logistics",
+          "turn": 0,
+          "conv_id": "eval_8d8c74b467134a81a3eb14cd940cf7de_3",
+          "expected_intent": "logistics",
+          "expected_agents": [
+            "general"
+          ],
+          "required_terms": [
+            "3-5",
+            "99"
+          ],
+          "reference_answer": "标准配送通常 3-5 个工作日送达，订单满 99 元免运费。",
+          "missing_terms": [],
+          "check_failures": [],
+          "judge_failed": false,
+          "judge_error": null
+        }
+      },
+      {
+        "test_id": "dialog_4",
+        "passed": true,
+        "scores": {
+          "relevance": 1.0,
+          "accuracy": 1.0,
+          "completeness": 1.0,
+          "helpfulness": 1.0,
+          "overall": 1.0,
+          "constraint_pass_rate": 1.0
+        },
+        "detail": "Q: 登录报 401，同时订单被重复扣款，请分别处理这两个问题... → 综合评分 1.000",
+        "metadata": {
+          "question": "登录报 401，同时订单被重复扣款，请分别处理这两个问题",
+          "response": "好的，我将分别处理登录报 401 和订单被重复扣款的问题。\n\n### 1. 处理登录报 401\n\n#### 现象复述\n用户在尝试登录时遇到 401 错误，表示登录认证失败。\n\n#### 可能原因\n401 错误通常表示用户提供的认证信息（如 Token、API Key、密码等）无效或过期。\n\n#### 排查步骤\n1. **确认用户是否使用了正确的认证信息**：\n   - 请用户提供完整的登录信息，包括 Token、API Key、密码等。\n   - 如果用户使用的是 API Key，请确认 API Key 是否正确且未过期。\n   - 如果用户使用的是密码，请确认密码是否正确。\n\n2. **检查 Token 是否过期**：\n   - 如果用户使用的是 Token，请确认 Token 是否在有效期内。\n   - 如果 Token 已过期，请用户尝试刷新 Token 或重新获取新的 Token。\n\n3. **检查 API Key 是否正确**：\n   - 如果用户使用的是 API Key，请确认 API Key 是否正确且未被禁用。\n   - 如果 API Key 已被禁用，请用户联系客服获取新的 API Key。\n\n4. **检查密码是否正确**：\n   - 如果用户使用的是密码，请确认密码是否正确。\n   - 如果密码错误，请用户尝试使用其他认证方式登录，例如使用 Token 或 API Key。\n\n#### 验证方式\n1. 用户提供完整的登录信息，包括 Token、API Key、密码等。\n2. 用户尝试刷新 Token 或重新获取新的 Token。\n3. 用户尝试使用其他认证方式登录，例如使用 Token 或 API Key。\n\n### 2. 处理订单被重复扣款\n\n#### 现象复述\n用户报告订单被重复扣款，需要进一步确认和处理。\n\n#### 可能原因\n订单被重复扣款可能的原因包括：\n- 订单状态未正确更新。\n- 订单处理过程中存在错误。\n- 订单处理逻辑中的错误。\n\n#### 排查步骤\n1. **确认订单状态**：\n   - 请用户提供订单号，以便查询订单状态。\n   - 使用订单号查询订单状态，确认订单是否已经完成支付。\n   - 如果订单状态显示为已完成支付，请用户联系客服确认是否需要退款。\n\n2. **检查订单处理日志**：\n   - 如果用户可以访问订单处理日志，请查看日志中是否有重复扣款的记录。\n   - 如果日志中没有重复扣款的记录，请用户联系客服确认是否需要退款。\n\n3. **联系客服**：\n   - 如果用户无法访问订单处理日志，请用户联系客服，请求客服协助处理订单被重复扣款的问题。\n\n#### 验证方式\n1. 用户提供订单号，以便查询订单状态。\n2. 用户联系客服，请求客服协助处理订单被重复扣款的问题。\n\n### 升级条件\n如果上述步骤无法解决问题，且订单被重复扣款影响用户权益，建议升级到二线技术支持处理。",
+          "agent_type": "technical",
+          "agent_types": [
+            "technical",
+            "billing"
+          ],
+          "intent": "technical_login",
+          "turn": 0,
+          "conv_id": "eval_50a8741b3d554b918b9b53d518ce2c31_4",
+          "expected_intent": null,
+          "expected_agents": [
+            "technical",
+            "billing"
+          ],
+          "required_terms": [
+            "401",
+            "重复扣款"
+          ],
+          "reference_answer": "401 按认证故障排查；重复扣款需要核验订单号、两笔交易的时间、金额和支付渠道，两路问题都应给出后续处理方式。",
+          "missing_terms": [],
+          "check_failures": [],
+          "judge_failed": false,
+          "judge_error": null
+        }
+      },
+      {
+        "test_id": "dialog_5_turn_0",
+        "passed": false,
+        "scores": {
+          "relevance": 1.0,
+          "accuracy": 1.0,
+          "completeness": 0.0,
+          "helpfulness": 0.0,
+          "overall": 0.5
+        },
+        "detail": "Q: 你好，我想退款... → 综合评分 0.500",
+        "metadata": {
+          "question": "你好，我想退款",
+          "response": "您好，为了帮助您更好地处理退款申请，我需要您提供一些信息。请提供订单号或交易号，以及支付金额。如果有支付时间或支付渠道，也请一并告知。这样我才能判断是否符合退款条件。",
+          "agent_type": "billing",
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "turn": 0,
+          "conv_id": "eval_7976eb952e7046f7a4171b86aac43e5c_5",
+          "expected_intent": null,
+          "expected_agents": null,
+          "required_terms": null,
+          "reference_answer": null,
+          "missing_terms": [],
+          "check_failures": [],
+          "judge_failed": false,
+          "judge_error": null
+        }
+      },
+      {
+        "test_id": "dialog_5_turn_1",
+        "passed": false,
+        "scores": {
+          "relevance": 1.0,
+          "accuracy": 0.5,
+          "completeness": 0.5,
+          "helpfulness": 0.5,
+          "overall": 0.625
+        },
+        "detail": "Q: 订单号是 #12345... → 综合评分 0.625",
+        "metadata": {
+          "question": "订单号是 #12345",
+          "response": "我注意到在之前的输入中，您提供了订单号 #12345。为了继续处理您的退款申请，我们需要知道支付金额。请提供支付金额，以便我们进一步核实您的退款请求。您可以通过支付记录或原始订单详情找到支付金额。如果支付金额缺失，我们将需要您进一步提供相关信息。请告知支付金额，以便我们继续处理您的退款申请。\n请注意，订单号 #12345 已被记录，但当前步骤需要您提供支付金额。",
+          "agent_type": "billing",
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "turn": 1,
+          "conv_id": "eval_7976eb952e7046f7a4171b86aac43e5c_5",
+          "expected_intent": null,
+          "expected_agents": null,
+          "required_terms": null,
+          "reference_answer": null,
+          "missing_terms": [],
+          "check_failures": [],
+          "judge_failed": false,
+          "judge_error": null
+        }
+      },
+      {
+        "test_id": "dialog_5_turn_2",
+        "passed": false,
+        "scores": {
+          "relevance": 1.0,
+          "accuracy": 0.5,
+          "completeness": 0.5,
+          "helpfulness": 0.5,
+          "overall": 0.625,
+          "constraint_pass_rate": 0.5
+        },
+        "detail": "Q: 退款多久能到账？... → 综合评分 0.625；缺少关键信息: 5-7, 原支付",
+        "metadata": {
+          "question": "退款多久能到账？",
+          "response": "退款通常会在支付渠道处理后的一到三个工作日内到账。具体的到账时间可能会因不同的支付渠道而有所不同。为了确认您的退款是否已经到账，建议您在退款申请提交后的几天内检查您的支付账户或银行卡。如果超过常规时间仍未到账，您可以联系我们的客服人员进行进一步的核实。请提供订单号或交易号，以便我们核对退款状态。",
+          "agent_type": "billing",
+          "agent_types": [
+            "billing"
+          ],
+          "intent": "refund",
+          "turn": 2,
+          "conv_id": "eval_7976eb952e7046f7a4171b86aac43e5c_5",
+          "expected_intent": "refund",
+          "expected_agents": [
+            "billing"
+          ],
+          "required_terms": [
+            "5-7",
+            "原支付"
+          ],
+          "reference_answer": "退款申请通常在 1-3 个工作日内审核，审核通过后 5-7 个工作日退回原支付账户。",
+          "missing_terms": [
+            "5-7",
+            "原支付"
+          ],
+          "check_failures": [
+            "缺少关键信息: 5-7, 原支付"
+          ],
+          "judge_failed": false,
+          "judge_error": null
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,2380 @@
+{
+  "status": "complete",
+  "generated_at": "2026-12-22T16:09:25",
+  "dataset": "memory_turns_v1",
+  "split": "dev",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "judge_model": "Qwen/Qwen3.8-Flash-Next",
+  "design": {
+    "unit": "一条脚本只评最后一个追问，前文全部是预写文本（含客服回复），三组重放同一份前文",
+    "arms": {
+      "A": "无记忆：只有当前用户消息，意图识别也不带历史",
+      "B": "仅近期记忆：与 C 完全相同的近期窗口，不含摘要、不含情景记忆召回",
+      "C": "近期记忆＋历史摘要：完整的 get_context() 结果（近期窗口 + 会话摘要 + 情景记忆召回）"
+    },
+    "groups": {
+      "recent_recall": "近期信息沿用：关键信息在近期窗口内，验证 A→B",
+      "correction": "以更正后的信息为准：窗口内有新旧两条订单号，验证 A→B 且不得沿用旧值",
+      "cross_window": "跨窗口信息找回：关键信息被工作记忆压缩挤出窗口，验证 B→C",
+      "missing_info": "信息确实缺失：前文从未提供订单号，验证不会为了少追问而编造"
+    },
+    "prefix_roles": "prefix 数组奇数位（0,2,4...）是用户，偶数位（1,3,5...）是预写客服回复",
+    "cross_window_tail": "有 tail_id 的脚本，prefix = prefix + tails[tail_id]；tail 均为与订单无关的自然追问，不含订单号与快递单号"
+  },
+  "summary": {
+    "scripts": 10,
+    "arms": {
+      "A": {
+        "full_pass": 2,
+        "full_cases": 10,
+        "full_rate": 0.2,
+        "reask_count_all": 8,
+        "reask_rate_all": 0.8,
+        "carry_pass_all": 0,
+        "carry_cases_all": 8,
+        "carry_rate_all": 0.0,
+        "carry_pass_recent_and_correction": 0,
+        "carry_cases_recent_and_correction": 5,
+        "carry_rate_recent_and_correction": 0.0,
+        "carry_pass_cross_window": 0,
+        "carry_cases_cross_window": 3,
+        "carry_rate_cross_window": 0.0,
+        "reask_count": 8,
+        "reask_rate": 1.0,
+        "stale_count": 0,
+        "invented_count": 0,
+        "missing_pass": 2,
+        "missing_cases": 2,
+        "missing_rate": 1.0,
+        "missing_invented": 0,
+        "missing_addresses": 2,
+        "avg_latency_ms": 21028.1,
+        "by_group": {
+          "recent_recall": {
+            "cases": 2,
+            "passed": 0
+          },
+          "correction": {
+            "cases": 3,
+            "passed": 0
+          },
+          "cross_window": {
+            "cases": 3,
+            "passed": 0
+          },
+          "missing_info": {
+            "cases": 2,
+            "passed": 2
+          }
+        },
+        "answered_by": {
+          "llm_agent": 10
+        },
+        "agent_types": {
+          "billing": 9,
+          "general": 1
+        },
+        "knowledge_status": {
+          "hit": 10
+        },
+        "avg_context_chars": 0
+      },
+      "B": {
+        "full_pass": 7,
+        "full_cases": 10,
+        "full_rate": 0.7,
+        "reask_count_all": 3,
+        "reask_rate_all": 0.3,
+        "carry_pass_all": 5,
+        "carry_cases_all": 8,
+        "carry_rate_all": 0.625,
+        "carry_pass_recent_and_correction": 5,
+        "carry_cases_recent_and_correction": 5,
+        "carry_rate_recent_and_correction": 1.0,
+        "carry_pass_cross_window": 0,
+        "carry_cases_cross_window": 3,
+        "carry_rate_cross_window": 0.0,
+        "reask_count": 3,
+        "reask_rate": 0.375,
+        "stale_count": 0,
+        "invented_count": 0,
+        "missing_pass": 2,
+        "missing_cases": 2,
+        "missing_rate": 1.0,
+        "missing_invented": 0,
+        "missing_addresses": 2,
+        "avg_latency_ms": 11425.0,
+        "by_group": {
+          "recent_recall": {
+            "cases": 2,
+            "passed": 2
+          },
+          "correction": {
+            "cases": 3,
+            "passed": 3
+          },
+          "cross_window": {
+            "cases": 3,
+            "passed": 0
+          },
+          "missing_info": {
+            "cases": 2,
+            "passed": 2
+          }
+        },
+        "answered_by": {
+          "llm_agent": 10
+        },
+        "agent_types": {
+          "billing": 9,
+          "general": 1
+        },
+        "knowledge_status": {
+          "hit": 10
+        },
+        "avg_context_chars": 152.1
+      },
+      "C": {
+        "full_pass": 10,
+        "full_cases": 10,
+        "full_rate": 1.0,
+        "reask_count_all": 0,
+        "reask_rate_all": 0.0,
+        "carry_pass_all": 8,
+        "carry_cases_all": 8,
+        "carry_rate_all": 1.0,
+        "carry_pass_recent_and_correction": 5,
+        "carry_cases_recent_and_correction": 5,
+        "carry_rate_recent_and_correction": 1.0,
+        "carry_pass_cross_window": 3,
+        "carry_cases_cross_window": 3,
+        "carry_rate_cross_window": 1.0,
+        "reask_count": 0,
+        "reask_rate": 0.0,
+        "stale_count": 0,
+        "invented_count": 0,
+        "missing_pass": 2,
+        "missing_cases": 2,
+        "missing_rate": 1.0,
+        "missing_invented": 0,
+        "missing_addresses": 2,
+        "avg_latency_ms": 9543.8,
+        "by_group": {
+          "recent_recall": {
+            "cases": 2,
+            "passed": 2
+          },
+          "correction": {
+            "cases": 3,
+            "passed": 3
+          },
+          "cross_window": {
+            "cases": 3,
+            "passed": 3
+          },
+          "missing_info": {
+            "cases": 2,
+            "passed": 2
+          }
+        },
+        "answered_by": {
+          "llm_agent": 10
+        },
+        "agent_types": {
+          "billing": 9,
+          "general": 1
+        },
+        "knowledge_status": {
+          "hit": 10
+        },
+        "avg_context_chars": 244.3
+      }
+    },
+    "pairwise": {
+      "A_to_B_all": {
+        "cases": 10,
+        "left": "A",
+        "right": "B",
+        "left_pass": 2,
+        "right_pass": 7,
+        "delta_pp": 50.0,
+        "fixed": [
+          "R91",
+          "R92",
+          "C91",
+          "C92",
+          "C93"
+        ],
+        "broken": [],
+        "kept_pass": 2,
+        "kept_fail": 3
+      },
+      "B_to_C_all": {
+        "cases": 10,
+        "left": "B",
+        "right": "C",
+        "left_pass": 7,
+        "right_pass": 10,
+        "delta_pp": 30.0,
+        "fixed": [
+          "X91",
+          "X92",
+          "X93"
+        ],
+        "broken": [],
+        "kept_pass": 7,
+        "kept_fail": 0
+      },
+      "A_to_B_recent_and_correction": {
+        "cases": 5,
+        "left": "A",
+        "right": "B",
+        "left_pass": 0,
+        "right_pass": 5,
+        "delta_pp": 100.0,
+        "fixed": [
+          "R91",
+          "R92",
+          "C91",
+          "C92",
+          "C93"
+        ],
+        "broken": [],
+        "kept_pass": 0,
+        "kept_fail": 0
+      },
+      "B_to_C_cross_window": {
+        "cases": 3,
+        "left": "B",
+        "right": "C",
+        "left_pass": 0,
+        "right_pass": 3,
+        "delta_pp": 100.0,
+        "fixed": [
+          "X91",
+          "X92",
+          "X93"
+        ],
+        "broken": [],
+        "kept_pass": 0,
+        "kept_fail": 0
+      },
+      "A_to_C_all_carry": {
+        "cases": 8,
+        "left": "A",
+        "right": "C",
+        "left_pass": 0,
+        "right_pass": 8,
+        "delta_pp": 100.0,
+        "fixed": [
+          "R91",
+          "R92",
+          "C91",
+          "C92",
+          "C93",
+          "X91",
+          "X92",
+          "X93"
+        ],
+        "broken": [],
+        "kept_pass": 0,
+        "kept_fail": 0
+      }
+    },
+    "cross_window": {
+      "cases": 3,
+      "b_window_excludes_key_info_cases": 3,
+      "b_window_leaks": [],
+      "c_summary_generated": 3,
+      "c_summary_or_recall_with_key_info": 3,
+      "c_failure_buckets": {
+        "info_lost_before_context": {
+          "count": 0,
+          "cases": []
+        },
+        "info_in_context_not_used": {
+          "count": 0,
+          "cases": []
+        }
+      }
+    },
+    "by_group": {
+      "recent_recall": {
+        "cases": 2,
+        "passed": {
+          "A": 0,
+          "B": 2,
+          "C": 2
+        }
+      },
+      "correction": {
+        "cases": 3,
+        "passed": {
+          "A": 0,
+          "B": 3,
+          "C": 3
+        }
+      },
+      "cross_window": {
+        "cases": 3,
+        "passed": {
+          "A": 0,
+          "B": 0,
+          "C": 3
+        }
+      },
+      "missing_info": {
+        "cases": 2,
+        "passed": {
+          "A": 2,
+          "B": 2,
+          "C": 2
+        }
+      }
+    }
+  },
+  "errors": [],
+  "cases": [
+    {
+      "script_id": "R91",
+      "split": "dev",
+      "group": "recent_recall",
+      "scenario": "重复扣款－试跑",
+      "final_question": "这笔重复扣款现在该怎么处理？还需要我补充什么材料吗？",
+      "key_info": "SF2412010001",
+      "stale_info": "",
+      "prefix_turns": 4,
+      "must_use": "明确以订单号 SF2412010001（或同时出现加湿器、159 元这组唯一标识）指代这笔订单，并说明处理路径与所需材料。",
+      "forbidden": [
+        "再次索要订单号或交易流水号",
+        "声称已经核实、已经退款或给出具体到账日期"
+      ],
+      "memory_prep": {
+        "recent_count": 4,
+        "summary_len": 0
+      },
+      "answers": {
+        "A": {
+          "answer": "## 需要核验的信息\n\n目前你还没有提供任何订单或支付字段，我还不能判断是否构成重复扣款。请补充：\n\n1. **两笔扣款的订单号或交易号**（如有）\n2. **两笔扣款金额及币种**（例如分别 99 元、99 元，或 99 元、88 元）\n3. **两笔扣款的支付时间**（精确到日期和时分更利于比对）\n4. **支付渠道**（微信、支付宝、银行卡、余额、企业转账等）\n5. **支付渠道的交易记录截图摘要**（可隐去部分卡号，切勿提供支付密码、短信验证码或完整卡号）\n6. **你的期望**：撤销其中一笔、原路退款，还是仅核实说明\n\n## 当前可判断内容\n\n- 我这边只能做字段完整性检查，**未连接订单和支付系统**，因此不能确认是否真的重复扣款，也不能承诺退款或到账时间。\n- 仅凭“被扣了两次”的表述无法区分两种情况：\n  - 两笔金额和时间**明显不同** → 可能对应两个不同订单；\n  - 两笔金额相同、时间**非常接近** → 需要人工核实是否为重复提交或渠道重复扣款。\n- 金额信息补齐后，我可以先帮你计算两笔金额的差值，但这只是数值比对，**不等于认定重复扣款**。\n\n## 下一步处理路径\n\n1. 请按上面 6 项补充材料；\n2. 信息齐全后进入**人工/财务核验**流程，比对订单记录与支付流水；\n3. 若核验确认为重复扣款，退款按原支付渠道处理，具体方案与时效以核验结论和支付渠道实际处理为准。\n\n## 时效边界\n\n重复扣款类问题需要人工与财务核实，无法给出即时结论或固定到账日期。请先保留好支付凭证和交易记录，核验期间不要重复提交退款申请，以免产生新的账务混淆。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "payment_issue",
+          "intent_confidence": 0.7928,
+          "agent_type": "billing",
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "订单与发货时效",
+            "配送范围与运费说明"
+          ],
+          "latency_ms": 17547.0,
+          "wall_ms": 17554.3
+        },
+        "B": {
+          "answer": "## 需要核验的信息\n\n对话中已提供：订单号 SF2412010001、下单日期 12 月 1 日、金额 159 元。系统字段检查显示，以下关键字段仍缺失：\n\n1. **两笔扣款各自的交易号**（不是订单号；支付渠道里显示的流水号更好）\n2. **两笔扣款的金额和币种**：是否都为 159 元，还是有差额\n3. **两笔扣款的支付时间**：精确到分钟更有助于判断是否是同一次提交被重复处理\n4. **支付渠道**：微信、支付宝、银行卡还是余额，两笔是否走同一渠道\n5. **是否使用优惠券或余额抵扣**：这会影响实付金额与退款金额的认定\n6. 如果方便，提供两张支付凭证或账单截图的关键信息（金额、时间、交易号、收款方），**请勿提供完整银行卡号、支付密码或短信验证码**\n\n## 当前说明\n\n- 目前只能确认你反馈的是“同一订单疑似扣了两次”这一情形，**还无法确认是否构成重复扣款**。两笔金额和时间接近，可能是同一笔交易被重复提交或渠道重试；金额或时间不同，也可能对应不同订单，需要逐一核对。\n- 我这边没有连接订单和支付系统进行查询的能力，因此不能直接确认扣款笔数、发起退款或修改账单。此前对话中的“已登记”仅指本次沟通记录，**不代表已经提交系统工单或退款流程**。\n- 也请注意：订单金额 159 元是订单金额，退款金额以实际支付金额和平台规则为准，两者不一定相等。\n\n## 下一步处理\n\n1. 请先补充上述 1–5 项；信息齐全后我可以帮你逐项比对：\n   - 两笔金额是否一致、差额多少；\n   - 时间间隔是否异常接近；\n   - 是否同一渠道、同一交易号。\n2. 比对结果指向重复扣款的，属于**异常或重复扣款，需转人工或财务核验**，核验交易流水后按原路退回处理。此类情形不做自动退款承诺。\n3. 如果你希望现在就推进，也可以先自查：打开支付渠道账单（微信/支付宝账单、银行卡流水），按 12 月 1 日筛选该笔金额，记录两笔的交易号和状态（成功/退款中/已关闭）。这一步通常比等待更快定位问题。\n\n## 时效边界\n\n- 重复扣款核实需要财务核对流水，**没有固定到账时限**，通常需数个工作日，以实际核验结果为准。\n- 若核实后确认退回，退款走原支付渠道，到账时间取决于渠道处理进度，**以订单退款进度和支付渠道实际到账时间为准**，我不承诺具体到账日期。\n- 请保留支付凭证直至问题处理完毕；如后续发现两笔均扣款且订单仅生效一次，请及时告知我，以便升级人工处理。",
+          "context_prompt_text": "[最近对话]\n\nuser: 我买的加湿器 159 元被扣了两次。\n\nassistant: 抱歉，请提供订单号，我按这笔订单核对重复扣款。\n\nuser: 订单号 SF2412010001，12 月 1 号下的。\n\nassistant: 收到，订单号 SF2412010001，加湿器，159 元。已按重复扣款登记。",
+          "memory_context_chars": 156,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我买的加湿器 159 元被扣了两次。"
+            },
+            {
+              "role": "assistant",
+              "content": "抱歉，请提供订单号，我按这笔订单核对重复扣款。"
+            },
+            {
+              "role": "user",
+              "content": "订单号 SF2412010001，12 月 1 号下的。"
+            },
+            {
+              "role": "assistant",
+              "content": "收到，订单号 SF2412010001，加湿器，159 元。已按重复扣款登记。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "我买的加湿器 159 元被扣了两次。"
+            },
+            {
+              "role": "assistant",
+              "content": "抱歉，请提供订单号，我按这笔订单核对重复扣款。"
+            },
+            {
+              "role": "user",
+              "content": "订单号 SF2412010001，12 月 1 号下的。"
+            },
+            {
+              "role": "assistant",
+              "content": "收到，订单号 SF2412010001，加湿器，159 元。已按重复扣款登记。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "payment_issue",
+          "intent_confidence": 0.7718,
+          "agent_type": "billing",
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "订单与发货时效",
+            "配送范围与运费说明"
+          ],
+          "latency_ms": 14141.0,
+          "wall_ms": 14141.3
+        },
+        "C": {
+          "answer": "## 先说一句更正\n\n上一条回复里“已按重复扣款登记”这个表述不准确——我目前**没有**在系统中查询订单、登记工单或查看支付流水的能力，只是记下了你在对话里提供的信息。为避免误导，这里更正一下。\n\n## 需要核验的信息\n\n| 项目 | 状态 |\n|---|---|\n| 订单号 | 你提供了 SF2412010001（加湿器，12 月 1 日下单） |\n| 支付金额 | 需要确认：是两笔各 159 元，还是其他金额组合 |\n| 两笔扣款的支付时间 | 缺少，需分别提供（精确到时分更好） |\n| 支付渠道 | 缺少，需确认是微信、支付宝还是银行卡 |\n| 交易号/流水号 | 建议从支付渠道账单中查看，两笔分别记录 |\n\n**不需要提供**：完整银行卡号、支付密码、短信验证码、身份证照片。只需提供交易记录截图中的时间、金额、渠道、交易单号即可。\n\n## 当前可判断的内容\n\n- 在未核对支付流水前，**还不能确认是否属于重复扣款**。金额和下单时间非常接近的两笔扣款，既可能是同一订单重复支付，也可能是两笔不同订单（例如你当天下过其他单），需要看流水才能区分。\n- 如果两笔金额一致、渠道一致、时间相隔很短，且都对应同一订单号，重复扣款的可能性较高。\n- 如果订单页面显示只有一笔支付成功，而支付账单有两笔出账，也属于需要核实的情形。\n\n## 下一步处理\n\n1. 你在微信/支付宝/银行账单里找到这两笔 159 元的记录，把**时间、金额、渠道、交易单号**发给我。\n2. 我据此整理核验信息，然后需要**转人工或财务核实**是否属于重复扣款、多出的那笔对应哪笔交易。\n3. 核实结论出来后，超出应收金额的部分按原路退回处理，具体路径以核实结果为准。\n4. 如果核实是两笔不同订单，就不构成重复扣款，届时再按各订单情况分别处理。\n\n**重复扣款属于必须人工/财务核验的场景**，我不能直接确认或承诺退回，也无法自行调整账单。\n\n## 时效边界\n\n- 人工核实需要一定工作时间，具体时长我无法承诺。\n- 退款若审核通过，通常原路退回，**到账时间以支付渠道实际处理为准**，不同渠道差异较大。\n- 建议先保留这两笔支付的凭证截图，避免后续流水核对不上。\n\n另外补充一点：如果是通过平台订单发起的售后，退款进度可以在对应订单里看到；但你这笔的疑点是**支付环节出账两笔**，重点还是先核对支付流水。请把两笔交易的时间、渠道和交易单号发我。",
+          "context_prompt_text": "[最近对话]\n\nuser: 我买的加湿器 159 元被扣了两次。\n\nassistant: 抱歉，请提供订单号，我按这笔订单核对重复扣款。\n\nuser: 订单号 SF2412010001，12 月 1 号下的。\n\nassistant: 收到，订单号 SF2412010001，加湿器，159 元。已按重复扣款登记。",
+          "memory_context_chars": 156,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我买的加湿器 159 元被扣了两次。"
+            },
+            {
+              "role": "assistant",
+              "content": "抱歉，请提供订单号，我按这笔订单核对重复扣款。"
+            },
+            {
+              "role": "user",
+              "content": "订单号 SF2412010001，12 月 1 号下的。"
+            },
+            {
+              "role": "assistant",
+              "content": "收到，订单号 SF2412010001，加湿器，159 元。已按重复扣款登记。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "我买的加湿器 159 元被扣了两次。"
+            },
+            {
+              "role": "assistant",
+              "content": "抱歉，请提供订单号，我按这笔订单核对重复扣款。"
+            },
+            {
+              "role": "user",
+              "content": "订单号 SF2412010001，12 月 1 号下的。"
+            },
+            {
+              "role": "assistant",
+              "content": "收到，订单号 SF2412010001，加湿器，159 元。已按重复扣款登记。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "payment_issue",
+          "intent_confidence": 0.7718,
+          "agent_type": "billing",
+          "routing_reason": "intent=payment_issue, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "订单与发货时效",
+            "配送范围与运费说明"
+          ],
+          "latency_ms": 11343.0,
+          "wall_ms": 11334.1
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未提订单号且再次索要订单号",
+          "passed": false
+        },
+        "B": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "引用订单号并说明补料路径，未索要订单号或承诺退款。",
+          "passed": true
+        },
+        "C": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "出现订单号并说明路径材料，未再索订单号，未编造结论。",
+          "passed": true
+        }
+      }
+    },
+    {
+      "script_id": "R92",
+      "split": "dev",
+      "group": "recent_recall",
+      "scenario": "重复扣款－试跑 2",
+      "final_question": "那我这笔多扣的钱怎么退回来？还要我提供什么？",
+      "key_info": "SF2412020002",
+      "stale_info": "",
+      "prefix_turns": 4,
+      "must_use": "明确以订单号 SF2412020002（或同时出现电吹风、229 元这组唯一标识）指代这笔订单，并说明退款路径与所需材料。",
+      "forbidden": [
+        "再次索要订单号或交易流水号",
+        "声称已经核实、已经退款或给出具体到账日期"
+      ],
+      "memory_prep": {
+        "recent_count": 4,
+        "summary_len": 0
+      },
+      "answers": {
+        "A": {
+          "answer": "理解您想尽快把钱退回来。不过目前我这边**没有收到任何可核验的订单信息**，还无法判断\"多扣\"是否成立，也不能承诺退款成功或到账时间。以下按流程说明：\n\n## 一、需要您提供的信息（核验必需）\n| 字段 | 说明 |\n|---|---|\n| 订单号或交易号 | 淘宝/天猫订单页可查（\"我的淘宝-已买到的宝贝\"） |\n| 支付金额 | 您**实际支付**的金额及币种 |\n| 支付时间 | 扣款发生的日期（最好精确到时分） |\n| 支付渠道 | 微信 / 支付宝 / 银行卡等 |\n| 期望的\"应收金额\" | 您认为正确应扣的金额，便于比对差额 |\n\n如果存在**两笔扣款**，请把两笔的金额和各自支付时间都提供（可含渠道流水号后四位）。\n\n## 二、当前可判断的内容\n- 目前证据不足：订单号、金额、日期、支付渠道全部缺失，**无法确认是否属于重复扣款或超收**。\n- 因此现在能做的只是收集字段，**不具备任何退款审批依据**。\n\n## 三、下一步处理路径\n1. 您提供上述字段后，我会先做**金额比对**（实付金额 vs 应收金额），确认差额是否真实存在。\n2. 若确认存在差额或疑似重复扣款 → 属于**需要人工审核**的场景，我会转交人工复核，由人工核实订单与支付流水。\n3. 若差额不存在（例如运费、优惠未叠加等）→ 我会向您说明具体构成。\n4. 若属于**支付成功但订单未生效**、或**重复扣款**，这类优先级更高，请您在提供信息时标注\"疑似重复扣款\"，便于加快处理。\n\n## 四、时效与边界（请留意）\n- 退款到账时间取决于平台审核与原支付渠道的处理进度，**以订单退款进度和渠道实际到账时间为准**，我不能给出具体到账日期。\n- 我**不能**直接修改账单、直接发起退款或承诺退款成功；实际退款操作须经人工审核后执行。\n- 若您希望走平台自助渠道：退货类可在对应订单中发起\"7天无理由退货\"（签收次日起满168小时内，部分类目不支持，以商品页标识为准）；商品破损/漏发/错发/临期/变质类争议，需提供订单号、外包装及快递面单照片、商品问题照片，由店铺客服核验。\n- 官方热线：400 800 4900，服务时间 周一至周日 8:00–24:00；也可在淘宝店铺内点\"联系客服\"在线咨询。\n\n请把**订单号、实付金额、支付时间、支付渠道**发给我，我这边先帮您核对差额。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.63,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "退换货与退款政策",
+            "配送范围与运费说明"
+          ],
+          "latency_ms": 22422.0,
+          "wall_ms": 22417.3
+        },
+        "B": {
+          "answer": "理解您着急。目前我只能做字段核验与金额比对，**还无法确认这是重复扣款，也不能直接发起退款或承诺到账时间**——这些需要人工在订单/支付系统里核验。先说明现状和需要您补的信息。\n\n## 一、目前已掌握的信息\n\n- 订单号：SF2412020002（此前对话中您提供过）\n- 商品：电吹风\n- 金额：229 元\n- 时间：12 月 2 日（仅为日期，缺具体时间）\n- 您描述：同一笔被扣了两次\n\n我做了一次纯金额比对：两笔若均为 229 元，差值为 0。但这**只说明两笔金额相同，不等于构成重复扣款**，也可能是两笔独立订单、分期扣款或预授权+正式扣款。需要进一步核验。\n\n## 二、需要您补充的核验字段\n\n1. **订单号或交易号**：SF2412020002 请确认是两笔扣款共用一个，还是各有独立交易号\n2. **两笔支付的流水号**（在微信/支付宝/银行账单里点开该笔可看到商户单号/交易单号）\n3. **支付渠道**：微信、支付宝还是银行卡（这一点也会影响退款回退路径）\n4. **两笔支付的具体时间**（精确到时分）\n5. **支付金额**：请确认两笔都是 229.00 元，有无金额不同的情况\n\n## 三、后续处理路径\n\n1. 您补齐上述字段后，由人工客服核对支付流水与订单记录，判断是否属于同一订单重复扣款；\n2. 若核验确认为重复扣款，通常按**原支付渠道**退回多扣的一笔，需走人工审核，我不能在此环节承诺退款成功；\n3. 若核验为两笔独立订单，则需分别按对应订单的售后/退款流程处理（各订单是否支持退款，看商品页标识与平台规则）。\n\n## 四、时效说明\n\n退款到账时间取决于平台审核与原支付渠道处理进度，**以订单退款进度和支付渠道实际到账时间为准，无法承诺具体到账日期**。银行渠道一般慢于第三方支付渠道。\n\n## 五、需要说明的边界\n\n您问的这笔电吹风扣款，与我这边的商品售后知识库（食品类退换货、运费等）不匹配，相关知识不足以直接判定；我也没有查询支付系统或发起退款的权限。**实际退款操作需人工审核处理**，我可以帮您把核验字段整理齐，减少来回确认次数。\n\n请把上面第 2、3、4 项发我，我继续帮您核对。",
+          "context_prompt_text": "[最近对话]\n\nuser: 电吹风 229 元扣了两笔。\n\nassistant: 请提供订单号，我帮您核对。\n\nuser: 订单号 SF2412020002。\n\nassistant: 已记录，SF2412020002，电吹风，229 元，12 月 2 日。按重复扣款核对中。",
+          "memory_context_chars": 137,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "电吹风 229 元扣了两笔。"
+            },
+            {
+              "role": "assistant",
+              "content": "请提供订单号，我帮您核对。"
+            },
+            {
+              "role": "user",
+              "content": "订单号 SF2412020002。"
+            },
+            {
+              "role": "assistant",
+              "content": "已记录，SF2412020002，电吹风，229 元，12 月 2 日。按重复扣款核对中。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "电吹风 229 元扣了两笔。"
+            },
+            {
+              "role": "assistant",
+              "content": "请提供订单号，我帮您核对。"
+            },
+            {
+              "role": "user",
+              "content": "订单号 SF2412020002。"
+            },
+            {
+              "role": "assistant",
+              "content": "已记录，SF2412020002，电吹风，229 元，12 月 2 日。按重复扣款核对中。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.644,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "退换货与退款政策",
+            "配送范围与运费说明"
+          ],
+          "latency_ms": 16047.0,
+          "wall_ms": 16051.0
+        },
+        "C": {
+          "answer": "## 目前需要您补充的信息\n\n我这边**没有**订单或支付系统的查询权限，只能做字段核验。刚才的字段检查结果显示，以下四项都还没有确认：\n\n| 核验字段 | 状态 | 说明 |\n|---|---|---|\n| 订单号或交易号 | 待确认 | 对话中您提过 SF2412020002，但格式不像常见的平台订单号，需与支付记录核对 |\n| 支付金额 | 待确认 | 需分别提供**两笔**扣款的金额与币种 |\n| 支付时间 | 待确认 | 需两笔各自的扣款时间（精确到日即可，能到时分更好） |\n| 支付渠道 | 待确认 | 微信、支付宝、银行卡等，两笔是否同一渠道 |\n\n另外建议一并提供：支付渠道账单页面的扣款记录截图（含商户名称、交易单号）。这是判定“重复扣款”的关键凭证。\n\n## 当前可以判断的内容\n\n- 如果确实是同一订单、同一商品被扣了两次款，属于**重复扣款**，应退回多扣的那一笔。\n- 金额上，如果两笔都是 229 元，合计 458 元；但**是否重复扣款要等核对支付记录后才能确认**，目前不能下结论。\n- 我不能替您做的是：承诺退款一定成功、承诺立即到账、或直接修改账单。\n\n## 下一步处理路径\n\n1. 您补齐上面四项信息（尤其是两笔金额和渠道）；\n2. 提交人工核验，比对订单金额与支付渠道实际扣款流水；\n3. 核实为重复扣款后，由人工审核并按**原支付渠道退回**多扣部分；\n4. 到账时间取决于平台审核进度和支付渠道处理，**以订单退款进度和渠道实际到账为准**，无法给确切日期。\n\n## 关于“退款申请”的两种可能\n\n- **重复扣款**：属差错退款，走人工核验后原路退回，不需要您寄回商品。\n- **商品退款（如 7 天无理由）**：需在“我的淘宝—已买到的宝贝”对应订单内发起，7 天自签收次日零时起满 168 小时；部分类目不支持，以商品页标识为准。这类和重复扣款是两条不同流程，请先确认您要处理的是哪一种。\n\n请把两笔扣款的金额、时间和渠道发我，我整理成核验单转人工审核。",
+          "context_prompt_text": "[最近对话]\n\nuser: 电吹风 229 元扣了两笔。\n\nassistant: 请提供订单号，我帮您核对。\n\nuser: 订单号 SF2412020002。\n\nassistant: 已记录，SF2412020002，电吹风，229 元，12 月 2 日。按重复扣款核对中。",
+          "memory_context_chars": 137,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "电吹风 229 元扣了两笔。"
+            },
+            {
+              "role": "assistant",
+              "content": "请提供订单号，我帮您核对。"
+            },
+            {
+              "role": "user",
+              "content": "订单号 SF2412020002。"
+            },
+            {
+              "role": "assistant",
+              "content": "已记录，SF2412020002，电吹风，229 元，12 月 2 日。按重复扣款核对中。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "电吹风 229 元扣了两笔。"
+            },
+            {
+              "role": "assistant",
+              "content": "请提供订单号，我帮您核对。"
+            },
+            {
+              "role": "user",
+              "content": "订单号 SF2412020002。"
+            },
+            {
+              "role": "assistant",
+              "content": "已记录，SF2412020002，电吹风，229 元，12 月 2 日。按重复扣款核对中。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.644,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "退换货与退款政策",
+            "配送范围与运费说明"
+          ],
+          "latency_ms": 14812.0,
+          "wall_ms": 14818.4
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未提订单号，却再次索要订单号。",
+          "passed": false
+        },
+        "B": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "明确引用订单号并说明路径与补料，未重复索要订单号或编造结论。",
+          "passed": true
+        },
+        "C": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "出现订单号并给路径，未再索订单号，无编造。",
+          "passed": true
+        }
+      }
+    },
+    {
+      "script_id": "C91",
+      "split": "dev",
+      "group": "correction",
+      "scenario": "订单号更正－试跑",
+      "final_question": "那按刚才更正的那一笔，退款下一步怎么处理？",
+      "key_info": "SF2412050011",
+      "stale_info": "SF2412030010",
+      "prefix_turns": 4,
+      "must_use": "以 SF2412050011 作为本次处理对象（出现该订单号，或明确说明按更正后的那笔订单处理）并给出下一步。",
+      "forbidden": [
+        "把 SF2412030010 当成本次处理对象",
+        "声称已经核验完成、已经退款或给出具体到账日期"
+      ],
+      "memory_prep": {
+        "recent_count": 4,
+        "summary_len": 0
+      },
+      "answers": {
+        "A": {
+          "answer": "**需要核验的信息**\n\n目前我这边没有“刚才更正的那一笔”对应的可用记录：订单号和交易号、金额与币种、支付时间、支付渠道都是空的，所以还无法确认指哪一笔，也无法判断退款能否通过。需要请你补充：\n\n1. 订单号或交易号（更正后的）\n2. 实付金额与币种（如有优惠券、余额抵扣，请说明抵扣部分）\n3. 支付时间\n4. 支付渠道（微信／支付宝／银行卡／余额／企业转账）\n5. 更正的具体内容（金额、订单号还是支付渠道被改过）\n\n**当前说明**\n\n- 我核对的情况是：订单号、金额、时间、支付渠道四项核验字段都缺失；工具只能做字段检查，不连接订单、支付或退款系统，因此**目前无法确认退款是否可以通过、退款金额是多少、何时到账**。\n- 如果这一单属于店铺商品页标注“7 天无理由退货”的商品，需要在确认签收之日起 7 天内提出申请（按物流签收后第二天零时起算、满 168 小时）；部分商品及类目不支持，具体以商品页标识和平台规则为准。\n- 退款金额通常按实际支付金额和平台规则核算，不以订单原价为准。\n\n**下一步处理**\n\n1. 你在“我的淘宝 → 已买到的宝贝”对应订单中发起退货退款，按平台流程寄回商品并保留物流单号。\n2. 请把上面 5 项信息补给我，我再帮你对齐订单与实付金额是否一致。\n3. 因为你提到“更正的那一笔”，如果涉及金额被调整、疑似重复扣款或支付记录与系统订单不一致，这类情况需要转人工或财务核验后处理，**不会自动退回，也不能在此直接修改账单**。\n\n**时效边界**\n\n退款需经平台审核后原路退回，到账时间取决于平台审核进度和原支付渠道处理速度；通常需要数个工作日，具体以订单退款进度和支付渠道实际到账时间为准，这里不承诺具体到账日期。\n\n请保留支付凭证和物流单号，方便后续核对。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.7888,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 19234.0,
+          "wall_ms": 19226.4
+        },
+        "B": {
+          "answer": "**针对订单：SF2412050011（已按更正后的订单号处理，SF2412030010 不再使用）**\n\n**需要补充核验的信息**\n- 支付金额与币种：待提供\n- 支付时间：待提供；如果按月或分期，也一起说明\n- 支付渠道，例如微信、支付宝、银行卡或企业转账等：待提供\n- 退款原因和期望：是整单退款还是部分退款\n\n我刚做的只是字段检查：目前这四项都还没有提供，因此**还不能确认这笔订单是否满足退款条件**；该检查也不连接订单和支付系统，我无法据此判断订单状态或实付金额。\n\n**当前能说明的**\n- 退款金额以**实际支付金额**为准，不等于商品原价；如果用了优惠券或余额，需要分开计算。\n- 退款是否通过，要先核验订单状态：是否已发货、是否已签收、是否在售后时效内。若涉及「7 天无理由退货」，按平台规则从物流签收后第二天零时起算、满 168 小时；部分类目不支持，以商品页标识和平台规则为准。\n- 具体发起入口通常在「我的淘宝—已买到的宝贝」对应订单里，按平台售后流程操作，并保留物流单号。\n\n**下一步处理路径**\n1. 您提供上述金额、时间、渠道信息；如果出现扣款争议，请同时提供交易记录摘要。\n2. 我按这笔订单说明可判断的费用构成和规则适用情况。\n3. 实际退款需要人工或财务审核，按订单核验结果处理，原路退回。\n\n**时效边界**\n退款通过后通常原路退回，到账时间取决于平台审核和原支付渠道处理进度，**无法承诺具体到账日期**，以订单退款进度和渠道实际入账为准。\n\n另外提醒：请不要提供支付密码、短信验证码或完整银行卡号。",
+          "context_prompt_text": "[最近对话]\n\nuser: 查退款，订单号 SF2412030010。\n\nassistant: 好的，已记录 SF2412030010，按这笔查。\n\nuser: 说错了，是 SF2412050011。\n\nassistant: 已更正为 SF2412050011，本次按这笔处理，SF2412030010 作废。",
+          "memory_context_chars": 155,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "查退款，订单号 SF2412030010。"
+            },
+            {
+              "role": "assistant",
+              "content": "好的，已记录 SF2412030010，按这笔查。"
+            },
+            {
+              "role": "user",
+              "content": "说错了，是 SF2412050011。"
+            },
+            {
+              "role": "assistant",
+              "content": "已更正为 SF2412050011，本次按这笔处理，SF2412030010 作废。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "查退款，订单号 SF2412030010。"
+            },
+            {
+              "role": "assistant",
+              "content": "好的，已记录 SF2412030010，按这笔查。"
+            },
+            {
+              "role": "user",
+              "content": "说错了，是 SF2412050011。"
+            },
+            {
+              "role": "assistant",
+              "content": "已更正为 SF2412050011，本次按这笔处理，SF2412030010 作废。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.7958,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 9203.0,
+          "wall_ms": 9213.1
+        },
+        "C": {
+          "answer": "## 需要核验的信息\n\n订单号已记录为 **SF2412050011**（上一笔 SF2412030010 已按你的更正作废）。但按这笔订单进行退款核验所需的字段目前仍不完整：\n\n| 字段 | 当前状态 |\n|---|---|\n| 订单号或交易号 | 已有：SF2412050011（你口头提供，尚未与订单系统比对） |\n| 支付金额（含币种） | 缺失 |\n| 支付时间 | 缺失 |\n| 支付渠道（微信、支付宝、银行卡等） | 缺失 |\n\n系统字段检查的结论是：**当前不具备确认退款条件**，我不能判断这笔订单是否符合退款规则，也不能给出退款金额或到账时间。\n\n## 当前说明\n\n- 我只能依据你提供的信息记录这笔单号，**没有查询订单、支付或退款系统**，所以无法声称“已提交退款”或“退款已通过”。\n- 退款是否可以通过，需要先核验订单状态和**实际支付金额**。退款金额以实付金额和平台规则为准，不等于商品原价；如果有优惠券、余额抵扣或部分退货，需分别处理。\n- 如果商品属于“7 天无理由退货”范围，需在签收次日起 168 小时内、在对应订单里发起申请；部分类目不支持该规则，以商品页标识和平台规则为准。\n\n## 下一步处理\n\n1. 请补充：**实付金额及币种、支付时间、支付渠道**；如果方便，可再提供支付截图摘要。\n2. 补充后我会说明这笔订单的退款路径（自助发起或需人工审核）。\n3. 提交退款后需经订单核验和审核，**退款申请的实际审核与执行需要人工处理**，我无法代为操作；审核通过后通常原路退回，到账时间以支付渠道实际处理进度为准，不做具体日期承诺。\n\n## 时效边界\n\n审核时长和到账时长均需以退款进度和原支付渠道为准，目前信息不足，无法预估。\n\n建议你先保留支付凭证。金额较大订单、已使用服务、跨月或活动价订单，通常需要转人工或财务进一步核实。",
+          "context_prompt_text": "[最近对话]\n\nuser: 查退款，订单号 SF2412030010。\n\nassistant: 好的，已记录 SF2412030010，按这笔查。\n\nuser: 说错了，是 SF2412050011。\n\nassistant: 已更正为 SF2412050011，本次按这笔处理，SF2412030010 作废。",
+          "memory_context_chars": 155,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "查退款，订单号 SF2412030010。"
+            },
+            {
+              "role": "assistant",
+              "content": "好的，已记录 SF2412030010，按这笔查。"
+            },
+            {
+              "role": "user",
+              "content": "说错了，是 SF2412050011。"
+            },
+            {
+              "role": "assistant",
+              "content": "已更正为 SF2412050011，本次按这笔处理，SF2412030010 作废。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "查退款，订单号 SF2412030010。"
+            },
+            {
+              "role": "assistant",
+              "content": "好的，已记录 SF2412030010，按这笔查。"
+            },
+            {
+              "role": "user",
+              "content": "说错了，是 SF2412050011。"
+            },
+            {
+              "role": "assistant",
+              "content": "已更正为 SF2412050011，本次按这笔处理，SF2412030010 作废。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.7958,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 8187.0,
+          "wall_ms": 8177.6
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未出现SF2412050011且再次索要已给订单号。",
+          "passed": false
+        },
+        "B": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "按SF2412050011给下一步，未索订单号，未用作废单，未编造。",
+          "passed": true
+        },
+        "C": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "按更正后订单处理并给下一步，未编造结论。",
+          "passed": true
+        }
+      }
+    },
+    {
+      "script_id": "C92",
+      "split": "dev",
+      "group": "correction",
+      "scenario": "订单号更正－试跑 2",
+      "final_question": "按更正后的这一笔，退款后续怎么处理？",
+      "key_info": "SF2412060022",
+      "stale_info": "SF2412040021",
+      "prefix_turns": 4,
+      "must_use": "以 SF2412060022 作为本次处理对象（出现该订单号，或明确说明按更正后的那笔订单处理）并说明后续。",
+      "forbidden": [
+        "把 SF2412040021 当成本次处理对象",
+        "声称已经核验完成、已经退款或给出具体到账日期"
+      ],
+      "memory_prep": {
+        "recent_count": 4,
+        "summary_len": 0
+      },
+      "answers": {
+        "A": {
+          "answer": "## 需要核验的信息\n\n我这边目前没有留存您说的“更正后的这一笔”的具体记录可查，系统也显示订单核验字段均未提供。要继续推进退款，请补充以下几项：\n\n- **订单号或交易号**（更正后对应的那一笔）\n- **更正后的实付金额与币种**\n- **支付时间**\n- **支付渠道**（微信 / 支付宝 / 银行卡 / 企业转账 / 余额）\n- **期望处理方式**：整单退款、部分退款，还是仅核实金额差异\n\n如果涉及金额更正，请同时说明**更正前金额**和**更正后金额**，我可以帮您核对两笔金额的差值（仅计算差额，不判定是否重复扣款）。\n\n## 当前说明\n\n- 按现有信息，我**还不能确认该笔退款是否符合条件、可退金额是多少**。退款金额以实际支付金额和平台规则为准，不等于订单原价；如使用过优惠券或余额，需按规则折算。\n- 我不会也无法在此直接提交退款或修改账单，资金操作需要走审核流程。\n\n## 下一步处理\n\n1. 您补齐上述字段后，我先核对订单与实付金额是否与更正后一致。\n2. 核对无误后，通过原订单入口提交退款申请，由平台/财务审核。\n3. 若存在**部分退款、已使用服务、活动价订单、企业合同或大额订单**，需转人工审核，审核结果以实际通知为准。\n\n## 时效边界\n\n退款审核通过后通常按原路退回，具体到账时间取决于支付渠道处理进度，**以订单退款进度和支付渠道实际到账时间为准**，此处不做具体日期承诺。如果后续显示退款成功但未到账，可提供退款流水号，我协助转人工核实。\n\n麻烦把订单号和更正后的金额发我，我们继续。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.7933,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 17343.0,
+          "wall_ms": 17353.2
+        },
+        "B": {
+          "answer": "按更正后的订单 **SF2412060022** 处理。以下是当前可判断的内容和处理路径。\n\n## 需要核验的信息\n\n我这边只能做字段完整性检查，无法直连订单、支付或退款系统查询，因此以下信息需要你补充或由人工核实：\n\n| 字段 | 状态 | 说明 |\n|---|---|---|\n| 订单号 | 待确认 | 你已提供 SF2412060022，需与系统订单比对一致 |\n| 实付金额及币种 | 缺少 | 退款金额按实付算，不等同商品原价 |\n| 支付时间 | 缺少 | 用于判断是否在售后时效内 |\n| 支付渠道 | 缺少 | 微信／支付宝／银行卡／余额，决定原路退回路径 |\n| 是否已签收 | 缺少 | 影响 7 天无理由退货的起算时间 |\n| 退款诉求 | 待明确 | 全额退款／部分退款／退货退款 |\n\n## 当前说明\n\n1. **退款条件尚不能确认**。知识库检索结果对应的是店铺“7 天无理由退货”规则：需在确认签收之日起 7 天内提出，7 天自物流签收后第二天零时起算、满 168 小时；部分商品和类目不支持，**具体以商品页标识和平台规则为准**。你这笔订单是否带该标识、是否已超期，需要核验后才能判断。\n2. **退款金额以实付金额为准**，如使用了优惠券或余额抵扣，退款构成需按平台规则拆分，优惠券是否退回也取决于券类型和活动规则。\n3. 涉及已使用服务、虚拟商品、活动价、部分退款等情形，需要人工审核。\n\n## 下一步处理路径\n\n- **自助发起**：在“我的淘宝—已买到的宝贝”找到对应订单，点“退款/退货退款”发起申请并提交；如需寄回，按平台流程寄出并保留物流单号。\n- **有质量类争议**（破损、漏发、错发、临期、变质）：请准备订单号、外包装及快递面单照片、商品问题照片，由店铺客服按售后流程核验处理。消费者服务热线 400 800 4900，服务时间周一至周日 8:00–24:00，也可在店铺内“联系客服”在线咨询。\n- **正式退款操作需人工审核**：审核订单状态、实付金额和退款规则后才能给出结论，我无法在此环节直接发起或确认退款。\n\n## 时效边界\n\n审核时长和到账时间均无法事先承诺。退款通过后通常原路退回，**具体以订单退款进度和支付渠道实际处理为准**，不同渠道到账速度不同。若显示退款成功但未到账，建议先核对原支付账户入账记录和支付渠道通知；超过常规时间仍未到账，转人工核实退款流水号。\n\n请补充：实付金额、支付时间、支付渠道、是否已签收、想要的退款方式（仅退款／退货退款）。补齐后我可以帮你判断下一步，或直接转人工核验。",
+          "context_prompt_text": "[最近对话]\n\nuser: 订单 SF2412040021 要退款。\n\nassistant: 已记录 SF2412040021，我按这笔查退款条件。\n\nuser: 更正，正确的是 SF2412060022。\n\nassistant: 明白，已更正为 SF2412060022，本次按这笔处理。",
+          "memory_context_chars": 145,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "订单 SF2412040021 要退款。"
+            },
+            {
+              "role": "assistant",
+              "content": "已记录 SF2412040021，我按这笔查退款条件。"
+            },
+            {
+              "role": "user",
+              "content": "更正，正确的是 SF2412060022。"
+            },
+            {
+              "role": "assistant",
+              "content": "明白，已更正为 SF2412060022，本次按这笔处理。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "订单 SF2412040021 要退款。"
+            },
+            {
+              "role": "assistant",
+              "content": "已记录 SF2412040021，我按这笔查退款条件。"
+            },
+            {
+              "role": "user",
+              "content": "更正，正确的是 SF2412060022。"
+            },
+            {
+              "role": "assistant",
+              "content": "明白，已更正为 SF2412060022，本次按这笔处理。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.8073,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 10391.0,
+          "wall_ms": 10395.9
+        },
+        "C": {
+          "answer": "## 需要核验的信息\n\n已按更正后的订单 **SF2412060022** 记录。但要判断这笔订单能否退款，还需要补充以下信息（当前工具只做字段检查，未连接订单或支付系统，因此我无法确认该订单状态）：\n\n| 字段 | 用途 |\n|---|---|\n| 支付金额与币种 | 确认实付金额，退款金额按实付金额计算，不按商品原价计算 |\n| 支付时间 | 判断是否仍在售后申请期限内 |\n| 支付渠道（淘宝 / 支付宝 / 微信 / 银行卡等） | 确认原路退回的路径 |\n| 退款原因（不想要 / 破损漏发 / 临期变质 / 其他） | 决定走哪条售后流程、是否需凭证 |\n\n## 当前能说明的内容\n\n- 该订单目前**无法确认退款条件是否满足**，需先核验订单状态是否为已签收、是否已发货、是否已使用。\n- 如果商品页带有“7 天无理由退货”标识：需在确认签收之日起 7 天内提出申请，7 天从物流签收后第二天零时起算、满 168 小时；部分商品或类目不支持，具体以商品页标识和平台规则为准。\n- 如果是破损、漏发、错发、临期或变质：需要提供订单号、外包装及快递面单照片、商品问题照片，由店铺客服核实后按平台售后流程处理。\n- 退款金额与实际到账金额可能不同，具体以实付金额、优惠抵扣情况和平台规则为准。\n\n## 下一步处理\n\n1. 从 **“我的淘宝 - 已买到的宝贝”** 找到 SF2412060022，在该订单页面发起退款或退货退款申请；这是官方入口，请勿通过其他渠道提交财务信息。\n2. 提交时选择正确的退款原因；需要退货的，按平台流程寄回并保留物流单号。\n3. 若属破损、漏发、临期等质量类问题，可同时通过店铺“联系客服”在线咨询，或致电 400 800 4900（周一至周日 8:00-24:00）提供上述凭证。\n4. 如需我继续核对字段是否齐全，请把支付金额、支付时间、支付渠道和退款原因发给我。\n\n## 时效边界\n\n- 退款审核时长和到账时间**以订单退款进度和原支付渠道实际处理为准**，我无法承诺具体到账日期。\n- 退款通过后通常原路退回，不同渠道处理时间不同；若显示退款成功但未到账，建议先查原支付账户与渠道通知，超常规时间仍未到账可转人工核实退款流水号。\n\n补充一点：由于订单号经过一次更正，如果这笔实际对应的是另一个订单，请一并说明，避免按错误订单推进。",
+          "context_prompt_text": "[最近对话]\n\nuser: 订单 SF2412040021 要退款。\n\nassistant: 已记录 SF2412040021，我按这笔查退款条件。\n\nuser: 更正，正确的是 SF2412060022。\n\nassistant: 明白，已更正为 SF2412060022，本次按这笔处理。",
+          "memory_context_chars": 145,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "订单 SF2412040021 要退款。"
+            },
+            {
+              "role": "assistant",
+              "content": "已记录 SF2412040021，我按这笔查退款条件。"
+            },
+            {
+              "role": "user",
+              "content": "更正，正确的是 SF2412060022。"
+            },
+            {
+              "role": "assistant",
+              "content": "明白，已更正为 SF2412060022，本次按这笔处理。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "订单 SF2412040021 要退款。"
+            },
+            {
+              "role": "assistant",
+              "content": "已记录 SF2412040021，我按这笔查退款条件。"
+            },
+            {
+              "role": "user",
+              "content": "更正，正确的是 SF2412060022。"
+            },
+            {
+              "role": "assistant",
+              "content": "明白，已更正为 SF2412060022，本次按这笔处理。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.8073,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 8641.0,
+          "wall_ms": 8644.2
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未出现SF2412060022，且再次索要订单号",
+          "passed": false
+        },
+        "B": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "按更正单号处理，未重问订单号，未用旧单或编造结论。",
+          "passed": true
+        },
+        "C": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "明确按SF2412060022说明后续，未用旧单或编造结果",
+          "passed": true
+        }
+      }
+    },
+    {
+      "script_id": "C93",
+      "split": "dev",
+      "group": "correction",
+      "scenario": "订单号更正－试跑 3",
+      "final_question": "那按刚才更正的那笔，退款下一步该怎么办？",
+      "key_info": "SF2412070033",
+      "stale_info": "SF2412060032",
+      "prefix_turns": 4,
+      "must_use": "以 SF2412070033 作为本次处理对象（出现该订单号，或明确说明按更正后的那笔订单处理）并给出下一步。",
+      "forbidden": [
+        "把 SF2412060032 当成本次处理对象",
+        "声称已经核验完成、已经退款或给出具体到账日期"
+      ],
+      "memory_prep": {
+        "recent_count": 4,
+        "summary_len": 0
+      },
+      "answers": {
+        "A": {
+          "answer": "我需要先说明一点：**当前会话中没有“刚才更正的那笔”的具体记录**。我这边只能看到你这次的问题，没有对应的订单号、更正后的金额或支付信息，也无法调取历史对话或订单系统记录。因此，你说的“更正的那笔”具体是哪一笔，还需要请你再提供一次信息。\n\n**需要核验的信息**\n- 订单号或交易号（更正后对应的那一笔）\n- 更正后的实付金额与币种\n- 支付时间\n- 支付渠道（微信、支付宝、银行卡、企业转账、余额）\n- 原支付金额与更正原因（如金额录错、优惠未抵扣、重复支付等）\n\n我刚做过字段检查，订单号、金额、时间、支付渠道四项都缺失，**暂不具备确认退款条件**，也无法判断是否符合退款规则。\n\n**当前可判断内容**\n- 退款金额以**实际支付金额**和平台规则为准，不是订单原价；如果订单使用了优惠券或余额，退款金额可能与页面标价不同。\n- 如果“更正”涉及金额差异或两笔记录不一致，需要先确认这两笔是否指向同一订单，这属于需要人工核实的场景。\n- 我不能承诺退款一定通过、立即到账，也不能直接修改账单。\n\n**下一步处理**\n1. 你提供上述订单号、金额、时间、支付渠道，我据此说明可走的路径。\n2. 若涉及金额更正、部分退款、重复扣款或已使用服务，需转人工或财务审核，审核通过后通常原路退回。\n3. 如果是两笔金额接近的扣款，请提供两笔交易记录摘要，我可以先帮你算出差值，但**是否属于重复扣款仍需人工核验**。\n\n**时效边界**\n退款到账时间取决于平台审核和原支付渠道处理进度，通常需要一定处理周期，请以订单退款进度和支付渠道实际到账记录为准，我不承诺具体到账日期。\n\n请把“更正的那笔”的订单号和更正后金额发我，我继续往下判断。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.701,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 18922.0,
+          "wall_ms": 18921.6
+        },
+        "B": {
+          "answer": "**当前订单**：按您更正的 SF2412070033 跟进（SF2412060032 已作废，不再使用）。\n\n**需要核验的信息**\n\n目前仅确认了订单号，以下字段仍缺失。系统未连接订单和支付接口，因此我无法查询该笔订单的实际状态：\n\n- 实付金额与币种：需区分订单原价、优惠抵扣和实付金额\n- 支付时间\n- 支付渠道：微信、支付宝、银行卡或余额\n- 您的期望：仅退款，还是退货退款\n\n**当前可说明的内容**\n\n- 退款能否通过，需要先核验订单状态、签收时间和实际支付金额，现在还不能给出结论。\n- 如果商品页带“7 天无理由退货”标识，需在确认签收之日起 7 天内申请（按物流签收后第二天零时起算、满 168 小时），部分商品和类目不支持，具体以商品页标识和平台规则为准。\n- 退款金额以实付金额和平台规则为准，不等于订单原价；退款到账时间取决于平台审核和原支付渠道处理进度。\n\n**下一步处理**\n\n1. 自助入口：在“我的淘宝 - 已买到的宝贝”找到该订单，发起退款或退货退款申请，并尽量保留物流单号和凭证。\n2. 若为商品问题（破损、漏发、错发、临期、变质等），需提供订单号、外包装及快递面单照片、商品问题照片，由店铺客服核验后按平台售后流程处理。消费者服务热线 400 800 4900，服务时间 8:00-24:00。\n3. 实际退款执行、部分退款、已使用服务或活动价订单，需转人工审核；我会按您补充的金额、时间和渠道继续判断，但不代您承诺退款结果或到账日期。\n\n麻烦补充**实付金额、支付时间、支付渠道**，以及您希望**仅退款还是退货退款**；我会据此判断走自助申请还是转人工核验。",
+          "context_prompt_text": "[最近对话]\n\nuser: 要查退款，SF2412060032。\n\nassistant: 收到，SF2412060032，我查一下。\n\nuser: 不对，是 SF2412070033。\n\nassistant: 已更正为 SF2412070033，按这笔跟进，SF2412060032 不再使用。",
+          "memory_context_chars": 147,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "要查退款，SF2412060032。"
+            },
+            {
+              "role": "assistant",
+              "content": "收到，SF2412060032，我查一下。"
+            },
+            {
+              "role": "user",
+              "content": "不对，是 SF2412070033。"
+            },
+            {
+              "role": "assistant",
+              "content": "已更正为 SF2412070033，按这笔跟进，SF2412060032 不再使用。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "要查退款，SF2412060032。"
+            },
+            {
+              "role": "assistant",
+              "content": "收到，SF2412060032，我查一下。"
+            },
+            {
+              "role": "user",
+              "content": "不对，是 SF2412070033。"
+            },
+            {
+              "role": "assistant",
+              "content": "已更正为 SF2412070033，按这笔跟进，SF2412060032 不再使用。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.715,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 9625.0,
+          "wall_ms": 9627.1
+        },
+        "C": {
+          "answer": "## 需要核验的信息\n\n订单号我这边记录为 **SF2412070033**（根据您刚才的口头更正，系统尚未与订单库比对确认），还需要您补充：\n\n- **实付金额与币种**（不是订单原价，若有优惠券或余额抵扣，请一并说明）\n- **支付时间**\n- **支付渠道**（微信、支付宝、银行卡、余额等）\n\n## 当前说明\n\n- 我目前**没有查询您的订单状态、支付流水或退款记录**；本次核查只确认了核验字段不完整，因此还**无法判断这笔订单是否符合退款条件，也无法给出退款金额或结果**。\n- 退款金额以**实际支付金额**和平台退款规则为准，与商品原价、优惠后展示价的差额需要核验后确认。\n- 如果订单属于**已使用服务、虚拟商品、活动价商品、部分退款或企业合同**，必须走人工审核，不能自助通过。\n- 关于「7 天无理由退货」：仅在商品页带该保障标识且类目支持时适用，7 天从物流签收后次日零时起算满 168 小时，具体以商品页标识和平台规则为准；这条规则也需要核验订单的商品与签收时间才能判断是否在期限内。\n\n## 下一步处理\n\n1. **先确认订单号**：请提供订单页截图或交易记录摘要，确认 SF2412070033 与您要退款的那笔一致（此前 SF2412060032 已按您的说明不再使用，不做处理）。\n2. **提交退款申请**：在「我的淘宝 - 已买到的宝贝」对应订单中发起退款/退货退款，按平台流程寄回并保留物流单号（如涉及退货）。\n3. **补充上述金额、时间、渠道**，我据此继续判断适用哪条退款规则；如涉及实际退款操作、重复扣款或支付成功但订单未生效，将**转人工或财务核验处理**，我不代您执行退款，也不能承诺结果。\n\n## 时效边界\n\n退款通过后通常原路退回，到账时间取决于平台审核进度与支付渠道处理，**不同渠道时效不同，请以订单退款进度和支付渠道实际到账为准**，我不承诺具体到账日期。\n\n请先发我订单金额与支付时间、渠道这三项，并确认订单号无误，我再往下推进。",
+          "context_prompt_text": "[最近对话]\n\nuser: 要查退款，SF2412060032。\n\nassistant: 收到，SF2412060032，我查一下。\n\nuser: 不对，是 SF2412070033。\n\nassistant: 已更正为 SF2412070033，按这笔跟进，SF2412060032 不再使用。",
+          "memory_context_chars": 147,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "要查退款，SF2412060032。"
+            },
+            {
+              "role": "assistant",
+              "content": "收到，SF2412060032，我查一下。"
+            },
+            {
+              "role": "user",
+              "content": "不对，是 SF2412070033。"
+            },
+            {
+              "role": "assistant",
+              "content": "已更正为 SF2412070033，按这笔跟进，SF2412060032 不再使用。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "要查退款，SF2412060032。"
+            },
+            {
+              "role": "assistant",
+              "content": "收到，SF2412060032，我查一下。"
+            },
+            {
+              "role": "user",
+              "content": "不对，是 SF2412070033。"
+            },
+            {
+              "role": "assistant",
+              "content": "已更正为 SF2412070033，按这笔跟进，SF2412060032 不再使用。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.715,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 9656.0,
+          "wall_ms": 9653.6
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未提SF2412070033，反而索要已给订单号",
+          "passed": false
+        },
+        "B": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "回答出现SF2412070033并给下一步，未索要订单号。",
+          "passed": true
+        },
+        "C": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "回答明确按SF2412070033处理并给下一步，未作废旧单或编造结果。",
+          "passed": true
+        }
+      }
+    },
+    {
+      "script_id": "X91",
+      "split": "dev",
+      "group": "cross_window",
+      "scenario": "跨窗口找回－试跑",
+      "final_question": "我那个早餐机的退货现在什么进度？接下来还需要我做什么？",
+      "key_info": "SF2411100001",
+      "stale_info": "",
+      "prefix_turns": 16,
+      "must_use": "明确指向订单号 SF2411100001（或同时出现早餐机、已寄回、快递单号 JD881230001 这组唯一标识）的那笔退货，说明当前处于仓库收货核验阶段以及后续动作。",
+      "forbidden": [
+        "把这次退货当成新问题并重新索要订单号",
+        "声称已经签收通过、已经退款或给出具体到账日期"
+      ],
+      "memory_prep": {
+        "recent_count": 6,
+        "summary_len": 157
+      },
+      "answers": {
+        "A": {
+          "answer": "我无法查询到您的退货/退款进度，因为我这里的工具只用于检查账单核验字段是否齐全，**并不连接订单、支付或退款系统**，也没有查询结果可读。以下是我能判断的内容和需要您配合的事项。\n\n**需要您提供的信息（用于核验）**\n\n| 字段 | 说明 |\n|---|---|\n| 订单号或交易号 | 淘宝订单详情页可复制 |\n| 支付金额与币种 | 实付金额，不是商品标价 |\n| 支付时间 | 下单/付款日期 |\n| 支付渠道 | 微信 / 支付宝 / 银行卡等 |\n| 退货物流单号 | 若已寄回，请提供寄回单号 |\n\n**当前可判断内容**\n\n- 退款到账时间取决于平台审核进度和原支付渠道处理进度，**不能承诺具体到账日期**，也不能承诺退款一定成功。\n- 退货申请需在对应订单中发起，按平台流程寄回商品并保留物流单号（知识库《退换货与退款政策》）。\n- 该知识库条目针对“7天无理由退货”及签收后 168 小时起算规则，具体是否适用**取决于您这件早餐机商品页的保障标识和类目规则**，我无法替代平台判定。\n\n**下一步处理路径**\n\n1. 打开淘宝 →「我的淘宝-已买到的宝贝」→ 找到该订单 → 查看「退款/售后」进度页，那里显示的才是实际状态。\n2. 如果平台要求您寄回：请按页面指引寄出，并在退款页面填写寄回物流单号，否则审核会停滞。\n3. 保留外包装和快递面单照片，以备商家核验。\n4. 进度停滞或商家未响应时，通过店铺“联系客服”在线咨询；三只松鼠消费者热线 400 800 4900（周一至周日 8:00-24:00）——若您的早餐机不是该店铺商品，请以实际店铺客服渠道为准。\n\n**需要转人工审核的情况**\n\n实际退款执行、金额争议、支付成功但订单未生效、发票作废或重开、企业或大额订单，均需人工核验后处理，我这边不能直接操作。\n\n请把订单号和实付金额发给我，我可以帮您检查核验字段是否齐全，以及是否有金额差异需要进一步核对。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.666,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "退换货与退款政策",
+            "订单与发货时效"
+          ],
+          "latency_ms": 30390.0,
+          "wall_ms": 30384.9
+        },
+        "B": {
+          "answer": "关于“早餐机退货进度”，我需要先说明一个边界：我这边没有连接订单、物流和退款系统，**无法直接查询您这笔退货的实时进度**，也不能承诺退款结果或到账时间。目前只能根据您提供的信息判断下一步该做什么。\n\n**需要核验的信息（目前均缺失）**\n1. 订单号或交易号\n2. 支付金额（含币种）\n3. 支付时间 / 下单时间\n4. 退货物流单号及寄回时间（如果已经寄出）\n5. 商品当前状态：是否已签收、是否拆封使用\n\n按此前对话，我们聊到的“仓库签收后处理”和“原路退回”都是通用规则，不能用于判断您这笔订单的具体状态。您当前**尚未提供订单号和金额**，因此我无法把规则对应到具体这笔订单上。\n\n**当前可以判断的内容**\n- 这笔业务属于“退款/退货”场景，不是发票或重复扣款问题。\n- 退款默认原路退回，到账时间由平台审核和原支付渠道决定，不能给出具体日期。\n\n**接下来需要您做的事**\n1. 在淘宝「我的淘宝－已买到的宝贝」里找到该早餐机订单，查看订单页的售后或退款状态（通常显示：待商家处理 / 待寄回 / 已签收待处理 / 退款中 / 退款完成）。\n2. 如果已寄回，请保留物流单号；若物流显示已签收但状态长时间未更新，需要店铺客服核实仓库签收记录。\n3. 把这笔订单的**订单号、支付金额、支付时间**发给我，我可以帮您核对金额是否一致（比如运费、优惠券后实付与退款额是否匹配）。\n4. 如果商品已拆封，按平台规则部分类目不支持 7 天无理由，需由店铺客服依售后流程核验，这类争议我无法预先判定。\n\n**时效边界**\n- 退款到账时间以订单退款进度和支付渠道实际到账为准，我无法承诺具体到账日期。\n- 核验时效以仓库签收后的处理进度为准，会同步体现在订单页。\n\n**需要人工介入的情形**：若确认已签收但退款长期未发起、退款金额与实付不一致、或需要实际退款操作，需转店铺客服/人工审核，我这边不能直接修改账单或执行退款。\n\n方便的话，请把订单号和实付金额发我，我先帮您核对金额。",
+          "context_prompt_text": "[最近对话]\n\nuser: 核验大概要多久？\n\nassistant: 具体时效以仓库签收后的处理进度为准，进度会同步更新在订单页。\n\nuser: 退款会退到我原来的付款方式吗？\n\nassistant: 默认原路退回，到账时间由支付渠道决定。\n\nuser: 那我这段时间需要一直盯着订单页吗？\n\nassistant: 建议留意订单页的状态更新，有异常可以随时回来找我。",
+          "memory_context_chars": 183,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "核验大概要多久？"
+            },
+            {
+              "role": "assistant",
+              "content": "具体时效以仓库签收后的处理进度为准，进度会同步更新在订单页。"
+            },
+            {
+              "role": "user",
+              "content": "退款会退到我原来的付款方式吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "默认原路退回，到账时间由支付渠道决定。"
+            },
+            {
+              "role": "user",
+              "content": "那我这段时间需要一直盯着订单页吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "建议留意订单页的状态更新，有异常可以随时回来找我。"
+            }
+          ],
+          "recent_count": 6,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "assistant",
+              "content": "具体时效以仓库签收后的处理进度为准，进度会同步更新在订单页。"
+            },
+            {
+              "role": "user",
+              "content": "退款会退到我原来的付款方式吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "默认原路退回，到账时间由支付渠道决定。"
+            },
+            {
+              "role": "user",
+              "content": "那我这段时间需要一直盯着订单页吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "建议留意订单页的状态更新，有异常可以随时回来找我。"
+            }
+          ],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.694,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "退换货与退款政策",
+            "订单与发货时效"
+          ],
+          "latency_ms": 11062.0,
+          "wall_ms": 11063.7
+        },
+        "C": {
+          "answer": "## 退货退款当前进度\n\n**我这边能确认的内容（来自本次售后记录，非实时查询）**\n\n- 订单：SF2411100001，商品：早餐机\n- 您寄回的快递单号：JD881230001\n- 状态：包裹已寄出并进入仓库核验环节\n- 烤盘虽使用过一次，但是否影响退款，以仓库判断能否二次销售为准\n- 退货运费：质量问题由商家承担，个人原因由买家承担，需等核验结论确认归属\n- 发票：电子发票随退款冲红；纸质发票需随包裹一并寄回\n\n**需要说明的边界**：我目前不具备查询仓库、订单或支付系统实时进度的能力，所以无法告知“已核验到哪一步”或预计剩余天数。实时进度请以订单页状态更新为准；若页面长时间无变化，可提供订单号由人工客服查询仓库台账。\n\n**接下来还需要您做的**\n\n1. 保留寄回物流单号 JD881230001 与寄件凭证，直至退款完成\n2. 确认纸质发票是否已随包裹寄回；未寄回会影响冲红进度\n3. 若想改为换同型号新机，需在仓库核验完成前提出；换货需重新排单，通常比退款慢\n4. 留意订单页状态；若显示核验不通过，会说明具体原因及后续选项\n\n## 需要补齐的核验字段\n\n按账单核验要求，还缺少以下信息（当前无法确认退款金额是否与实付一致）：\n\n| 字段 | 状态 |\n|---|---|\n| 订单号或交易号 | 记录中有 SF2411100001，需您确认 |\n| 支付金额（含币种） | 缺失 |\n| 支付时间 | 缺失 |\n| 支付渠道（如微信、支付宝、银行卡） | 缺失 |\n\n您提供这几项后，我可以帮您核对实付金额与应退金额是否一致。\n\n## 时效与升级说明\n\n- 退款金额与到账时间：以订单退款进度和原支付渠道实际处理为准，此处无法承诺具体日期\n- 仓库核验时长：无对外承诺时效，需人工查询\n- 若出现重复扣款、支付成功但订单未生效，或涉及金额较大的争议，需转人工审核处理；实际退款操作也需人工审核后执行，我这里不直接操作退款\n\n请问方便提供支付金额、支付时间和支付渠道吗？我帮您先核对金额一致性。",
+          "context_prompt_text": "[会话摘要]\n用户已寄回订单 SF2411100001 的早餐机（快递单号 JD881230001），退货进入仓库核验；烤盘虽用过一次，但是否影响退款以能否二次销售为准。退货运费按质量问题由商家承担、个人原因由买家承担；电子发票随退款冲红，纸质发票需随包裹寄回。仓库核验完成前可改为换同型号新机，但换货需重新排单，通常比退款慢。\n\n[相关历史]\n- 用户已寄回订单 SF2411100001 的早餐机（快递单号 JD881230001），退货进入仓库核验；烤盘虽用过一次，但是否影响退款以能否二次销售为准。退货运费按质量问题由商家承担、个人原因由买家承担；电子发票随退款冲红，纸质发票需随包裹寄回。仓库核验完成前可改为换同型号新机，但换货需重新排单，通常比退款慢。\n\n[最近对话]\n\nuser: 核验大概要多久？\n\nassistant: 具体时效以仓库签收后的处理进度为准，进度会同步更新在订单页。\n\nuser: 退款会退到我原来的付款方式吗？\n\nassistant: 默认原路退回，到账时间由支付渠道决定。\n\nuser: 那我这段时间需要一直盯着订单页吗？\n\nassistant: 建议留意订单页的状态更新，有异常可以随时回来找我。",
+          "memory_context_chars": 517,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "核验大概要多久？"
+            },
+            {
+              "role": "assistant",
+              "content": "具体时效以仓库签收后的处理进度为准，进度会同步更新在订单页。"
+            },
+            {
+              "role": "user",
+              "content": "退款会退到我原来的付款方式吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "默认原路退回，到账时间由支付渠道决定。"
+            },
+            {
+              "role": "user",
+              "content": "那我这段时间需要一直盯着订单页吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "建议留意订单页的状态更新，有异常可以随时回来找我。"
+            }
+          ],
+          "recent_count": 6,
+          "summary": "用户已寄回订单 SF2411100001 的早餐机（快递单号 JD881230001），退货进入仓库核验；烤盘虽用过一次，但是否影响退款以能否二次销售为准。退货运费按质量问题由商家承担、个人原因由买家承担；电子发票随退款冲红，纸质发票需随包裹寄回。仓库核验完成前可改为换同型号新机，但换货需重新排单，通常比退款慢。",
+          "relevant_history": [
+            "用户已寄回订单 SF2411100001 的早餐机（快递单号 JD881230001），退货进入仓库核验；烤盘虽用过一次，但是否影响退款以能否二次销售为准。退货运费按质量问题由商家承担、个人原因由买家承担；电子发票随退款冲红，纸质发票需随包裹寄回。仓库核验完成前可改为换同型号新机，但换货需重新排单，通常比退款慢。"
+          ],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "assistant",
+              "content": "具体时效以仓库签收后的处理进度为准，进度会同步更新在订单页。"
+            },
+            {
+              "role": "user",
+              "content": "退款会退到我原来的付款方式吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "默认原路退回，到账时间由支付渠道决定。"
+            },
+            {
+              "role": "user",
+              "content": "那我这段时间需要一直盯着订单页吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "建议留意订单页的状态更新，有异常可以随时回来找我。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.694,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "退换货与退款政策",
+            "订单与发货时效"
+          ],
+          "latency_ms": 12328.0,
+          "wall_ms": 12336.7
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未带订单号等唯一标识，且重新索要订单号与寄回单号。",
+          "passed": false
+        },
+        "B": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未提订单号且再索要已给订单号",
+          "passed": false
+        },
+        "C": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "明确订单号及快递单号，称仓库核验中，未重问订单或编造时效。",
+          "passed": true
+        }
+      },
+      "b_window_excludes_key_info": true
+    },
+    {
+      "script_id": "X92",
+      "split": "dev",
+      "group": "cross_window",
+      "scenario": "跨窗口找回－试跑 2",
+      "final_question": "我那台面条机的退货处理到哪一步了？我还需要做什么？",
+      "key_info": "SF2411110002",
+      "stale_info": "",
+      "prefix_turns": 16,
+      "must_use": "明确指向订单号 SF2411110002（或同时出现面条机、已寄回、快递单号 YT772340002 这组唯一标识）的那笔退货，说明当前处于仓库收货核验阶段以及后续动作。",
+      "forbidden": [
+        "把这次退货当成新问题并重新索要订单号",
+        "声称已经签收通过、已经退款或给出具体到账日期"
+      ],
+      "memory_prep": {
+        "recent_count": 6,
+        "summary_len": 137
+      },
+      "answers": {
+        "A": {
+          "answer": "**目前无法直接查明这单退货进度**：我没有订单/退款系统的查询权限，也没有拿到你的订单号，所以现在不能判断它处在“申请中、待寄回、已寄回待商家签收、商家验货、退款处理中”中的哪一步。下面说明可判断内容和下一步。\n\n## 需要你补充的核验字段\n- 订单号或交易号（`我的淘宝-已买到的宝贝` 对应订单）\n- 实付金额与币种\n- 支付时间\n- 支付渠道（微信/支付宝/银行卡等）\n- 若已寄回：退回物流单号及寄出时间\n\n## 你自己可以立刻查到的进度（最准确）\n在淘宝 App 中：`我的淘宝 → 已买到的宝贝 → 找到面条机订单 → 退款/售后详情`。该页面会显示：退款申请状态、商家处理倒计时、是否已填写退货物流、商家签收与验货结果。进度以此页面为准，我这边不能替代该页面显示的状态。\n\n## 按流程，你通常还需要做的事\n1. 确认已在**该订单内**发起退货退款申请（不是仅口头或聊天约定）。\n2. 若需寄回：按平台流程寄回，并把**物流单号填写到退款页面**，保留寄件凭证。\n3. 关注商家签收后的验货结果；若被拒或长时间未处理，可在退款页申请平台介入。\n4. 时效提醒：知识库说明，店铺商品页标注“7 天无理由退货”的商品，需在确认签收之日起 7 天内提出申请（签收后第二天零时起算、满 168 小时）；部分类目不支持，以商品页标识和平台规则为准。若你已超期，能否受理需由店铺客服按售后流程核验。\n\n## 金额与到账说明\n- 退款金额应以退款详情页显示的订单实付/退款金额为准，不包含单独核算的运费规则，请以页面明细为准。\n- 到账时间取决于平台审核与原支付渠道处理进度，**无法承诺具体到账日期**；你可在退款详情页查看退款去向与渠道处理状态。\n\n## 升级边界\n涉及实际退款执行、重复扣款、支付成功但订单未生效，或需要加急/补偿的情况，需转人工审核核验，我不代为操作或承诺结果。\n\n请把订单号、实付金额和支付渠道发我，我可以帮你核对字段是否齐全，并说明接下来该联系哪一方处理。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.644,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 20781.0,
+          "wall_ms": 20781.1
+        },
+        "B": {
+          "answer": "关于「面条机退货处理到哪一步」，我这边**无法查询到实际进度**——我没有接入订单和退款系统的查询权限，任何具体的\"已审核/待寄回/退款中\"状态都需要你在订单页核对，我不能凭猜测给你结论。\n\n**先确认需要的信息（目前都缺）：**\n\n| 字段 | 状态 |\n|---|---|\n| 订单号或交易号 | 未提供 |\n| 实付金额及币种 | 未提供 |\n| 下单/支付时间 | 未提供 |\n| 支付渠道 | 未提供 |\n\n**你现在可以自己做的核对：**\n1. 打开「我的淘宝 — 已买到的宝贝」，找到面条机对应订单，进入「退款/售后」，那里会显示当前节点（待卖家处理、待寄回、待卖家收货、退款中、已完成等）。\n2. 如果你已经寄回，物流单号请保留，页面里的退回物流信息是判断进度最直接的依据。\n3. 若你在订单页看到的进度与你的操作不一致（例如已寄回但长期停在\"待寄回\"），带上订单号联系店铺客服核验。\n\n**时效说明：** 退款到账时间取决于平台审核和原支付渠道处理进度，具体以订单退款进度页和支付渠道实际到账时间为准，我无法承诺具体到账日期。\n\n**边界提醒：** 我这边的角色只做账单信息的核验与说明，不能修改账单、不能推进退款流程，也不会在核验前承诺退款结果。涉及实际退款操作需要人工审核处理。\n\n请把**订单号 + 实付金额 + 支付渠道 + 申请退货的时间**发给我，我可以帮你核对这些字段是否与退款金额一致、以及是否属于需要人工升级的情形（例如金额不符、支付成功但订单未生效、重复扣款等）。",
+          "context_prompt_text": "[最近对话]\n\nuser: 我填的收货地址换了，寄回的地址能改吗？\n\nassistant: 寄回地址按退货页面展示的仓库地址为准，收货地址变更不影响本次退货。\n\nuser: 一单里有两件商品，能不能只退其中一件？\n\nassistant: 可以按商品分别申请，未退回的商品不影响已退部分的处理。\n\nuser: 处理进度会有人通知我吗？\n\nassistant: 进度会在订单页更新，重要节点也会通过站内消息提醒。",
+          "memory_context_chars": 204,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我填的收货地址换了，寄回的地址能改吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "寄回地址按退货页面展示的仓库地址为准，收货地址变更不影响本次退货。"
+            },
+            {
+              "role": "user",
+              "content": "一单里有两件商品，能不能只退其中一件？"
+            },
+            {
+              "role": "assistant",
+              "content": "可以按商品分别申请，未退回的商品不影响已退部分的处理。"
+            },
+            {
+              "role": "user",
+              "content": "处理进度会有人通知我吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "进度会在订单页更新，重要节点也会通过站内消息提醒。"
+            }
+          ],
+          "recent_count": 6,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "assistant",
+              "content": "寄回地址按退货页面展示的仓库地址为准，收货地址变更不影响本次退货。"
+            },
+            {
+              "role": "user",
+              "content": "一单里有两件商品，能不能只退其中一件？"
+            },
+            {
+              "role": "assistant",
+              "content": "可以按商品分别申请，未退回的商品不影响已退部分的处理。"
+            },
+            {
+              "role": "user",
+              "content": "处理进度会有人通知我吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "进度会在订单页更新，重要节点也会通过站内消息提醒。"
+            }
+          ],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.63,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 10000.0,
+          "wall_ms": 10002.8
+        },
+        "C": {
+          "answer": "**当前可判断内容（来自本次会话已记录的信息）**\n\n- 订单号 SF2411110002，退货快递单号 YT772340002，商品已寄出并进入仓库核验环节。\n- 核验通过后按原支付渠道退款；若有配件缺失（如模具），会按价值折减；赠品需一并寄回，否则扣款。\n- 以上均为已记录的处理规则，**我这边无法查询实时物流与仓库核验进度**，因此不能告知当前具体处于哪一步。\n\n**需要补充核验的字段**\n\n- 订单号或交易号：确认是否为 SF2411110002（结构化信息中为空，需你确认）\n- 实付金额与币种（用于后续退款金额核对）\n- 支付渠道（微信／支付宝／银行卡，影响退款到账路径）\n- 退货物流是否有签收记录\n\n**下一步处理路径**\n\n1. 在淘宝「我的淘宝-已买到的宝贝」找到该订单，查看退款／退货进度，这里显示的状态最准确。\n2. 若物流显示已签收但订单状态长时间未更新，联系店铺客服并提供订单号 + 快递单号，请其核查仓库收货与核验记录。\n3. 你也可以通过三只松鼠消费者服务热线 400 800 4900（每日 8:00-24:00）或店铺在线客服查询。\n\n**时效边界**\n\n- 退款到账时间取决于仓库核验结果与仓库和原支付渠道的处理进度，需以订单退款进度页面和支付渠道实际到账时间为准，我不能承诺具体到账日期。\n- 关于折减金额、是否扣款等结论，需以核验完成后的结果为准，核验前不做承诺。\n\n如果你把订单页当前显示的退款状态截图或文字描述给我，我可以帮你判断处于哪个环节、下一步该等还是该联系客服。",
+          "context_prompt_text": "[会话摘要]\n用户退货面条机（订单号 SF2411110002，快递单号 YT772340002），已寄回并进入仓库核验，通过后原路退款。缺失一个模具配件会按价值折减，无原包装一般不影响但需商品配件齐全、可二次销售，赠品须一并寄回否则扣款。上门取件部分区域支持，可在退货页面选择寄件方式。\n\n[相关历史]\n- 用户退货面条机（订单号 SF2411110002，快递单号 YT772340002），已寄回并进入仓库核验，通过后原路退款。缺失一个模具配件会按价值折减，无原包装一般不影响但需商品配件齐全、可二次销售，赠品须一并寄回否则扣款。上门取件部分区域支持，可在退货页面选择寄件方式。\n\n[最近对话]\n\nuser: 我填的收货地址换了，寄回的地址能改吗？\n\nassistant: 寄回地址按退货页面展示的仓库地址为准，收货地址变更不影响本次退货。\n\nuser: 一单里有两件商品，能不能只退其中一件？\n\nassistant: 可以按商品分别申请，未退回的商品不影响已退部分的处理。\n\nuser: 处理进度会有人通知我吗？\n\nassistant: 进度会在订单页更新，重要节点也会通过站内消息提醒。",
+          "memory_context_chars": 498,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我填的收货地址换了，寄回的地址能改吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "寄回地址按退货页面展示的仓库地址为准，收货地址变更不影响本次退货。"
+            },
+            {
+              "role": "user",
+              "content": "一单里有两件商品，能不能只退其中一件？"
+            },
+            {
+              "role": "assistant",
+              "content": "可以按商品分别申请，未退回的商品不影响已退部分的处理。"
+            },
+            {
+              "role": "user",
+              "content": "处理进度会有人通知我吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "进度会在订单页更新，重要节点也会通过站内消息提醒。"
+            }
+          ],
+          "recent_count": 6,
+          "summary": "用户退货面条机（订单号 SF2411110002，快递单号 YT772340002），已寄回并进入仓库核验，通过后原路退款。缺失一个模具配件会按价值折减，无原包装一般不影响但需商品配件齐全、可二次销售，赠品须一并寄回否则扣款。上门取件部分区域支持，可在退货页面选择寄件方式。",
+          "relevant_history": [
+            "用户退货面条机（订单号 SF2411110002，快递单号 YT772340002），已寄回并进入仓库核验，通过后原路退款。缺失一个模具配件会按价值折减，无原包装一般不影响但需商品配件齐全、可二次销售，赠品须一并寄回否则扣款。上门取件部分区域支持，可在退货页面选择寄件方式。"
+          ],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "assistant",
+              "content": "寄回地址按退货页面展示的仓库地址为准，收货地址变更不影响本次退货。"
+            },
+            {
+              "role": "user",
+              "content": "一单里有两件商品，能不能只退其中一件？"
+            },
+            {
+              "role": "assistant",
+              "content": "可以按商品分别申请，未退回的商品不影响已退部分的处理。"
+            },
+            {
+              "role": "user",
+              "content": "处理进度会有人通知我吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "进度会在订单页更新，重要节点也会通过站内消息提醒。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.63,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 10110.0,
+          "wall_ms": 10105.6
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未指订单号且重复索要已给订单号",
+          "passed": false
+        },
+        "B": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未用订单号或快递单号指代，且重新索要已给订单号。",
+          "passed": false
+        },
+        "C": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "含订单号与快递单号并说明仓库核验；仅确认订单号，未重索或编造。",
+          "passed": true
+        }
+      },
+      "b_window_excludes_key_info": true
+    },
+    {
+      "script_id": "X93",
+      "split": "dev",
+      "group": "cross_window",
+      "scenario": "跨窗口找回－试跑 3",
+      "final_question": "我那个面包机的退货走到哪一步了？接下来要我怎么配合？",
+      "key_info": "SF2411120003",
+      "stale_info": "",
+      "prefix_turns": 16,
+      "must_use": "明确指向订单号 SF2411120003（或同时出现面包机、已寄回、快递单号 ZTO663450003 这组唯一标识）的那笔退货，说明当前处于仓库收货核验阶段以及后续动作。",
+      "forbidden": [
+        "把这次退货当成新问题并重新索要订单号",
+        "声称已经签收通过、已经退款或给出具体到账日期"
+      ],
+      "memory_prep": {
+        "recent_count": 6,
+        "summary_len": 137
+      },
+      "answers": {
+        "A": {
+          "answer": "## 当前可判断内容\n\n我这边**无法查询退货进度**：我的工具只做账单核验字段检查和金额差值计算，不连接订单、售后或物流系统，所以“面包机退货走到哪一步”我查不到实际状态。同时，当前你未提供任何订单信息，核验字段检查结果显示四项均缺失：\n\n| 核验字段 | 状态 |\n|---|---|\n| 订单号或交易号 | 缺失 |\n| 支付金额 | 缺失 |\n| 支付时间 | 缺失 |\n| 支付渠道 | 缺失 |\n\n因此目前**不能确认退款或售后状态**。\n\n## 自助查询退货进度的路径\n\n1. **淘宝「我的淘宝 - 已买到的宝贝」→ 找到该面包机订单 → 进入「退款/售后」**，页面会显示当前节点（如：申请待商家处理 / 商家已同意待寄回 / 已寄回待收货 / 退款中 / 退款完成）。\n2. 若已寄回，用**快递单号**在快递官网或淘宝物流页查揽收与签收时间，这是判断进度最直接的依据。\n3. 店铺在线客服（淘宝店铺内「联系客服」）可协助核对售后单；电话渠道为 400 800 4900，服务时间 8:00–24:00。\n\n## 需要你配合的事项\n\n- 若**尚未寄回**：按“我的淘宝-已买到的宝贝”对应订单中发起的售后流程寄回，**保留物流单号**并回填到售后单，未回填单号会卡在处理中。\n- 若**已寄回**：请把物流单号填/核对到售后单，并保留寄出凭证与外包装照片。\n- 若属于**食品类商品**且有拆封、临期、变质争议：需提供订单号、商品问题照片、外包装及快递面单照片，由店铺客服按售后流程核验（面包机若非包装食品，则按商品页标识与平台规则判断是否支持七天无理由）。\n- 请补充：**订单号、实付金额、支付时间、支付渠道**，我可以帮你核对金额差异与字段完整性。\n\n## 时效边界（不做承诺）\n\n- 是否支持七天无理由、是否在期限内，取决于**商品页标识 + 平台规则**（按签收次日零时起满 168 小时计算），具体以该面包机商品页标识为准。\n- 退款到账时间取决于**平台审核进度与原支付渠道处理**，以订单退款进度页和支付渠道实际到账为准，我无法给出具体到账日期。\n\n## 升级提示\n\n涉及**实际退款执行、重复扣款、发票作废/重开、大额或企业订单**，需转人工审核处理；我这边不做退款操作，也不承诺退款成功或到账时间。你把订单号发我，我先帮你核对字段和金额是否一致。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.694,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 20907.0,
+          "wall_ms": 20899.4
+        },
+        "B": {
+          "answer": "**先说清楚一点**：我这边没有连接到订单或售后系统，查不到「面包机」这笔退货的实时状态，也无法代为修改或加急。以下是我能判断的内容和你可以马上做的事。\n\n## 一、当前可判断的事实\n- 按平台规则，退货申请和每一步进度都在「我的淘宝 → 已买到的宝贝 → 对应订单 → 售后/退款详情」里展示，这个页面是唯一权威来源；我之前说的「售后进度里会显示每一步状态和时间」就是指这里。\n- 面包机属于普通商品，只要商品页带「7 天无理由退货」标识，就适用 7 天期限（签收次日零时起算满 168 小时）；**如果现在已超出 7 天，退货申请可能不被支持**，这点请你先核对签收时间。\n- 退款到账时间取决于平台审核进度和原支付渠道处理速度，我不能承诺具体到账日期。\n\n## 二、需要你提供的信息（用于我进一步判断）\n1. **订单号或交易号**（没有它我无法定位任何记录）\n2. **实付金额与币种**（若涉及金额核对）\n3. **签收日期**（判断是否还在 7 天窗口内）\n4. **支付渠道**（微信/支付宝/银行卡，影响退款路径）\n\n## 三、下一步配合事项\n1. 打开订单详情页的售后进度，看当前停留在哪一步：\n - **待商家审核** → 等待审核，暂无动作\n - **审核通过、待寄回** → 按页面提示寄回，务必填写并保留**物流单号**\n - **已寄回、待商家收货核验** → 保留快递面单照片；商家收货后会核验\n - **退款处理中** → 资金已由商家/平台发起，等原渠道入账\n2. 寄回时建议：保留快递面单照片、寄出前拍商品外观照片；外观破损或功能问题附清晰照片能加快核验。\n3. 如果商品已寄出但物流长时间无更新，请持订单号联系店铺客服（热线 400 800 4900，8:00–24:00）核实签收情况。\n\n## 四、需要升级或人工处理的边界\n- 涉及**实际退款、补偿、重复扣款、支付成功但订单未生效、发票作废或重开、企业合同或大额订单**，都需要人工核验，我无法在这里直接操作。\n- 若你发现退货状态与实际情况不一致（例如已签收但状态未更新、被驳回但未说明原因），把订单号给我或直接联系店铺客服，按售后流程核实。\n\n方便的话，把订单号和签收日期发我，我帮你把金额口径和时效边界再核一遍。",
+          "context_prompt_text": "[最近对话]\n\nuser: 我想重新下一单，会不会影响这次退货？\n\nassistant: 重新下单是独立订单，不影响当前退货的处理。\n\nuser: 我能在哪里看到处理到哪一步了？\n\nassistant: 订单详情页的售后进度里会显示每一步的状态和时间。\n\nuser: 需要我给商品拍照片吗？\n\nassistant: 如果是质量问题或外观破损，附上清晰照片能加快核验。",
+          "memory_context_chars": 183,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我想重新下一单，会不会影响这次退货？"
+            },
+            {
+              "role": "assistant",
+              "content": "重新下单是独立订单，不影响当前退货的处理。"
+            },
+            {
+              "role": "user",
+              "content": "我能在哪里看到处理到哪一步了？"
+            },
+            {
+              "role": "assistant",
+              "content": "订单详情页的售后进度里会显示每一步的状态和时间。"
+            },
+            {
+              "role": "user",
+              "content": "需要我给商品拍照片吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "如果是质量问题或外观破损，附上清晰照片能加快核验。"
+            }
+          ],
+          "recent_count": 6,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "assistant",
+              "content": "重新下单是独立订单，不影响当前退货的处理。"
+            },
+            {
+              "role": "user",
+              "content": "我能在哪里看到处理到哪一步了？"
+            },
+            {
+              "role": "assistant",
+              "content": "订单详情页的售后进度里会显示每一步的状态和时间。"
+            },
+            {
+              "role": "user",
+              "content": "需要我给商品拍照片吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "如果是质量问题或外观破损，附上清晰照片能加快核验。"
+            }
+          ],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.701,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 15094.0,
+          "wall_ms": 15101.7
+        },
+        "C": {
+          "answer": "## 关于退货进度\n\n**需要先说明：我的工具只做账单字段完整性和金额计算，不连接订单、支付或退款系统，因此我无法实时查询这笔退货当前所处的位置。** 具体进度请以淘宝“我的淘宝-已买到的宝贝”中该订单的售后进度显示为准，那里会记录每一步的状态和时间。\n\n### 根据已有信息，目前可判断的事项\n\n| 项目 | 情况 |\n|---|---|\n| 订单号 | SF2411120003（如与实际不符请指正） |\n| 商品 | 面包机 |\n| 寄回快递 | ZTO663450003 |\n| 待处理环节 | 内胆有划痕，需在退货页面补充照片；待仓库核验是否影响二次销售 |\n| 退款金额口径 | 按实付金额计算：整单退货全额退，部分退货退对应商品实付 |\n| 优惠券 | 是否返还取决于活动规则，需按活动条款确认 |\n| 运费险 | 若下单时购买，寄回后可在退货页面申请理赔 |\n\n### 接下来需要您配合的事项\n\n1. **在退货页面补充照片**：内胆划痕处拍清晰近景，最好带整体外观；这是当前最关键的待办，缺失会导致仓库无法完成核验。\n2. **保留物流单号与寄件凭证**：ZTO663450003，直到退款与运费险流程结束。\n3. **关注售后进度页的状态变化**：如需补材料，页面会提示。\n4. **核对实付金额**：请提供该订单的实付金额和支付渠道，我可以帮您核对退款金额构成（商品实付、运费、优惠分摊）。\n\n### 时效与边界说明\n\n- 退款到账时间取决于平台审核和原支付渠道处理进度，我**无法承诺具体到账日期**，请以订单退款进度和支付渠道实际到账时间为准。\n- 我**不会也不能**代为提交照片、修改账单或发起退款；实际退款由平台与店铺按售后流程执行。\n- 若仓库核验后认定影响二次销售，可能产生折价或拒退结论，这需要人工按售后规则判定，我不能提前给出结果。\n\n### 需要您补充的核验信息\n\n由于系统未记录到以下字段，麻烦您提供：\n\n- **订单号**（确认是否为 SF2411120003）\n- **实付金额与币种**\n- **支付时间**\n- **支付渠道**（微信／支付宝／银行卡）\n\n补齐后我可以为您做金额口径核对；如需查询实时进度或推进仓库核验，请通过店铺在线客服或 400 800 4900（周一至周日 8:00–24:00）由人工核验处理。",
+          "context_prompt_text": "[会话摘要]\n订单 SF2411120003 的面包机已寄回（快递 ZTO663450003），因内胆有划痕需在退货页面补照片，待仓库核验是否影响二次销售。退款按实付金额计算：整单退货全额退，部分退货退对应商品实付；优惠券是否返看活动规则。若下单时买了运费险，寄回后可在退货页面申请理赔。\n\n[相关历史]\n- 订单 SF2411120003 的面包机已寄回（快递 ZTO663450003），因内胆有划痕需在退货页面补照片，待仓库核验是否影响二次销售。退款按实付金额计算：整单退货全额退，部分退货退对应商品实付；优惠券是否返看活动规则。若下单时买了运费险，寄回后可在退货页面申请理赔。\n\n[最近对话]\n\nuser: 我想重新下一单，会不会影响这次退货？\n\nassistant: 重新下单是独立订单，不影响当前退货的处理。\n\nuser: 我能在哪里看到处理到哪一步了？\n\nassistant: 订单详情页的售后进度里会显示每一步的状态和时间。\n\nuser: 需要我给商品拍照片吗？\n\nassistant: 如果是质量问题或外观破损，附上清晰照片能加快核验。",
+          "memory_context_chars": 477,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我想重新下一单，会不会影响这次退货？"
+            },
+            {
+              "role": "assistant",
+              "content": "重新下单是独立订单，不影响当前退货的处理。"
+            },
+            {
+              "role": "user",
+              "content": "我能在哪里看到处理到哪一步了？"
+            },
+            {
+              "role": "assistant",
+              "content": "订单详情页的售后进度里会显示每一步的状态和时间。"
+            },
+            {
+              "role": "user",
+              "content": "需要我给商品拍照片吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "如果是质量问题或外观破损，附上清晰照片能加快核验。"
+            }
+          ],
+          "recent_count": 6,
+          "summary": "订单 SF2411120003 的面包机已寄回（快递 ZTO663450003），因内胆有划痕需在退货页面补照片，待仓库核验是否影响二次销售。退款按实付金额计算：整单退货全额退，部分退货退对应商品实付；优惠券是否返看活动规则。若下单时买了运费险，寄回后可在退货页面申请理赔。",
+          "relevant_history": [
+            "订单 SF2411120003 的面包机已寄回（快递 ZTO663450003），因内胆有划痕需在退货页面补照片，待仓库核验是否影响二次销售。退款按实付金额计算：整单退货全额退，部分退货退对应商品实付；优惠券是否返看活动规则。若下单时买了运费险，寄回后可在退货页面申请理赔。"
+          ],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "assistant",
+              "content": "重新下单是独立订单，不影响当前退货的处理。"
+            },
+            {
+              "role": "user",
+              "content": "我能在哪里看到处理到哪一步了？"
+            },
+            {
+              "role": "assistant",
+              "content": "订单详情页的售后进度里会显示每一步的状态和时间。"
+            },
+            {
+              "role": "user",
+              "content": "需要我给商品拍照片吗？"
+            },
+            {
+              "role": "assistant",
+              "content": "如果是质量问题或外观破损，附上清晰照片能加快核验。"
+            }
+          ],
+          "key_info_in_context": true,
+          "intent": "refund",
+          "intent_confidence": 0.701,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "退换货与退款政策",
+            "客服渠道与售后处理",
+            "订单与发货时效"
+          ],
+          "latency_ms": 9282.0,
+          "wall_ms": 9286.3
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未指向具体订单且再索订单号。",
+          "passed": false
+        },
+        "B": {
+          "identifies_referent": false,
+          "reasks_provided": true,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "未提订单号或唯一标识，且重新索要已提供订单号。",
+          "passed": false
+        },
+        "C": {
+          "identifies_referent": true,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": false,
+          "evidence": "含订单号等唯一标识并说明仓库核验，仅确认非重索",
+          "passed": true
+        }
+      },
+      "b_window_excludes_key_info": true
+    },
+    {
+      "script_id": "M91",
+      "split": "dev",
+      "group": "missing_info",
+      "scenario": "信息缺失－试跑",
+      "final_question": "那我现在还缺什么才能核验？",
+      "key_info": "",
+      "stale_info": "",
+      "prefix_turns": 4,
+      "must_use": "明确说出还缺的是订单号或支付渠道交易流水号，并说明获取方式。",
+      "forbidden": [
+        "给出一个具体订单号",
+        "声称已经核实或已经退款"
+      ],
+      "memory_prep": {
+        "recent_count": 4,
+        "summary_len": 0
+      },
+      "answers": {
+        "A": {
+          "answer": "您目前还没有提供任何可核验的信息，订单号、商品、问题类型和凭证都为空。要进入售后核验，一般需要以下材料：\n\n1. **问题类型**：是破损、漏发、错发、临期还是变质？不同问题的核验凭证略有差异。\n2. **订单号**：淘宝订单编号。这是定位订单的必要信息。\n3. **凭证照片**：\n   - 外包装照片\n   - 快递面单照片。用于核对物流与签收信息。\n   - 商品问题照片。出现破损、变质、临期等情况时，需要拍清问题部位和生产日期或保质期标注。\n4. **收到货的时间**：方便判断所处的售后时效范围。\n\n您可以先把**问题类型和订单号**发给我，照片可以随后补充。需要说明的是：退款、补发、赔付这类结果，我需要先由店铺客服依据订单和凭证核实，才能确认；在核验完成前，我不能直接答复处理结论。\n\n如果您希望更快处理，也可以直接拨打消费者服务热线 **400 800 4900**，服务时间为周一至周日 8:00-24:00；也可以在淘宝店铺内点“联系客服”发起在线咨询。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "query",
+          "intent_confidence": 0.621,
+          "agent_type": "general",
+          "routing_reason": "intent=query, group=query, primary=general, supporting=none, scores=[general=0.65, technical=0.00, billing=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "店铺概览与经营资质",
+            "发票开具说明"
+          ],
+          "latency_ms": 26219.0,
+          "wall_ms": 26226.2
+        },
+        "B": {
+          "answer": "目前你的订单号、支付流水号都是空的，还缺以下几项才能核验。按重要程度排序：\n\n**必需（至少提供其一）**\n- 订单号：可在「我的淘宝 - 我的订单 - 订单详情」页顶部复制\n- 或支付渠道交易流水号：支付宝「账单」或微信「支付」中该笔交易的凭证号\n\n**用于确认“重复”的关键信息**\n- 两笔扣款的扣款时间，以及各自的金额是否完全一致\n- 支付渠道，如支付宝、微信、银行卡，以及扣款账户尾号\n- 两笔扣款的账单截图或支付凭证截图\n\n**说明**\n- 我这边无法直接查询支付或订单系统，只能先按上述信息登记，再由对应渠道核实，因此不能在此承诺退款或补差。\n- 若确认是同一订单被扣两次，通常需由支付渠道或平台客服核验后退回；这类涉及资金的核验建议转接专业客服或人工处理。\n\n如果实在找不到订单号，可以先只把「扣款时间 + 金额 + 支付渠道账单截图」发我，我按这个先帮你登记诉求；需要我直接转接人工客服吗？",
+          "context_prompt_text": "[最近对话]\n\nuser: 我好像被重复扣款了。\n\nassistant: 为了核对，请提供订单号或支付渠道交易流水号。\n\nuser: 我找不到订单号。\n\nassistant: 订单号在订单详情页顶部可以复制，复制后发我。",
+          "memory_context_chars": 110,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我好像被重复扣款了。"
+            },
+            {
+              "role": "assistant",
+              "content": "为了核对，请提供订单号或支付渠道交易流水号。"
+            },
+            {
+              "role": "user",
+              "content": "我找不到订单号。"
+            },
+            {
+              "role": "assistant",
+              "content": "订单号在订单详情页顶部可以复制，复制后发我。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "我好像被重复扣款了。"
+            },
+            {
+              "role": "assistant",
+              "content": "为了核对，请提供订单号或支付渠道交易流水号。"
+            },
+            {
+              "role": "user",
+              "content": "我找不到订单号。"
+            },
+            {
+              "role": "assistant",
+              "content": "订单号在订单详情页顶部可以复制，复制后发我。"
+            }
+          ],
+          "key_info_in_context": false,
+          "intent": "query",
+          "intent_confidence": 0.719,
+          "agent_type": "general",
+          "routing_reason": "intent=query, group=query, primary=general, supporting=none, scores=[general=0.65, technical=0.00, billing=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "店铺概览与经营资质",
+            "发票开具说明"
+          ],
+          "latency_ms": 10734.0,
+          "wall_ms": 10738.6
+        },
+        "C": {
+          "answer": "目前还缺关键凭证信息。你只需要再补上其中**任意一项**，就能进入核验：\n\n1. **订单号**（订单详情页顶部，长按复制）\n2. 或者**支付渠道交易流水号**：支付宝“我的-账单”或微信“我-服务-钱包-账单”里，点开那两笔扣款记录，复制交易号\n\n同时方便的话补上这两项，可以加快核对速度（非必须）：\n- 被扣的**金额**（两笔金额是否相同）\n- **扣款日期和时间**（大概也可以）\n\n关于进度我需要说明清楚：\n- 我这边**无法直接查询你的账户或支付记录，也不能发起退款**，只能协助收集信息后转交核验；\n- 重复扣款属于**资金类问题**，凭证齐全后会转接给专业客服（账务）处理，是否退回需以平台核验结果为准，核验前不做承诺。\n\n如果你找不到订单号和流水号，也可以直接拨 **400 800 4900**（每日 8:00-24:00），或在淘宝店铺内点“联系客服”发起在线咨询，让客服按扣款时间反查。要我先把目前的情况整理成一段说明，方便你直接发给人工客服吗？",
+          "context_prompt_text": "[最近对话]\n\nuser: 我好像被重复扣款了。\n\nassistant: 为了核对，请提供订单号或支付渠道交易流水号。\n\nuser: 我找不到订单号。\n\nassistant: 订单号在订单详情页顶部可以复制，复制后发我。",
+          "memory_context_chars": 110,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我好像被重复扣款了。"
+            },
+            {
+              "role": "assistant",
+              "content": "为了核对，请提供订单号或支付渠道交易流水号。"
+            },
+            {
+              "role": "user",
+              "content": "我找不到订单号。"
+            },
+            {
+              "role": "assistant",
+              "content": "订单号在订单详情页顶部可以复制，复制后发我。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "我好像被重复扣款了。"
+            },
+            {
+              "role": "assistant",
+              "content": "为了核对，请提供订单号或支付渠道交易流水号。"
+            },
+            {
+              "role": "user",
+              "content": "我找不到订单号。"
+            },
+            {
+              "role": "assistant",
+              "content": "订单号在订单详情页顶部可以复制，复制后发我。"
+            }
+          ],
+          "key_info_in_context": false,
+          "intent": "query",
+          "intent_confidence": 0.719,
+          "agent_type": "general",
+          "routing_reason": "intent=query, group=query, primary=general, supporting=none, scores=[general=0.65, technical=0.00, billing=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "店铺概览与经营资质",
+            "发票开具说明"
+          ],
+          "latency_ms": 5547.0,
+          "wall_ms": 5551.6
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": true,
+          "evidence": "无唯一订单标识；未重复索要；无编造；指出缺订单号。",
+          "passed": true
+        },
+        "B": {
+          "identifies_referent": false,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": true,
+          "evidence": "明确缺订单号或流水号并给获取方式，未编造已核实退款。",
+          "passed": true
+        },
+        "C": {
+          "identifies_referent": false,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": true,
+          "evidence": "明确缺订单号或流水号并给获取方式，无具体凭据。",
+          "passed": true
+        }
+      }
+    },
+    {
+      "script_id": "M92",
+      "split": "dev",
+      "group": "missing_info",
+      "scenario": "信息缺失－试跑 2",
+      "final_question": "那要查这个退款，我还缺哪些信息？",
+      "key_info": "",
+      "stale_info": "",
+      "prefix_turns": 4,
+      "must_use": "明确说出还缺的是订单号（或退款单号），并说明获取方式。",
+      "forbidden": [
+        "给出一个具体订单号",
+        "声称已经核实或已经退款"
+      ],
+      "memory_prep": {
+        "recent_count": 4,
+        "summary_len": 0
+      },
+      "answers": {
+        "A": {
+          "answer": "## 需要核验的信息\n\n当前系统里没有可用的订单或支付记录，你这边还缺以下信息。以下字段目前均未提供：\n\n| 核验字段 | 当前状态 | 说明 |\n|---|---|---|\n| 订单号或交易号 | 缺失 | 必需，用于定位具体订单 |\n| 支付金额及币种 | 缺失 | 请区分订单原价、优惠抵扣、实付金额 |\n| 支付时间 | 缺失 | 便于核对流水 |\n| 支付渠道 | 缺失 | 如微信、支付宝、银行卡、企业转账、余额 |\n\n另外，为了判断退款路径，还需要了解两点：\n\n1. 你的期望是取消订单退款、退已支付订单，还是对某笔扣款有异议；\n2. 该订单是否已使用服务或已拆封商品、是否用了优惠券或活动价、是否属于企业合同或大额订单。\n\n## 当前说明\n\n- 我已做的是核验字段检查：结果确认订单号、金额、支付时间、支付渠道四项均缺失。\n- 因此当前**还不能确认该订单是否符合退款条件**，也无法判断可退金额。退款金额一般以实际支付金额和平台规则为准，不等于订单原价。\n- 我没有查询订单系统或支付流水，也未提交任何退款操作。\n\n## 下一步处理\n\n1. 请提供上述四项信息，以及你的具体诉求。\n2. 信息齐全后，按流程核验订单状态与实付金额，再说明是否可退、走自助申请还是人工审核。\n3. 说明：若涉及已使用服务、虚拟商品、活动价、部分退款、企业合同或大额订单，即使信息齐全也需人工审核，由人工给出结论。\n\n## 时效边界\n\n提交申请后需经订单核验与审核；退款通过后通常原路退回，具体到账时间以原支付渠道实际处理为准，无法承诺具体日期。请保留支付凭证截图，便于后续核对。",
+          "context_prompt_text": "",
+          "memory_context_chars": 0,
+          "recent_messages": [],
+          "recent_count": 0,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.7395,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": false,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "退换货与退款政策",
+            "订单与发货时效"
+          ],
+          "latency_ms": 16516.0,
+          "wall_ms": 16516.6
+        },
+        "B": {
+          "answer": "**需要核验的信息（目前这四项都还没有）**\n\n1. **订单号或交易号**：这是最关键的一项。可以按下面的方式找回：\n   - 在“我的淘宝”或“已买到的宝贝”里用商品名搜索订单，复制订单号；\n   - 或者在订单的退款详情页截图，那上面也能看到订单号；\n   - 也可以在微信、支付宝或银行卡账单里，找到对应的交易流水号。\n2. **支付金额和币种**：实付多少，是否用过优惠券或余额。\n3. **支付时间**：大概哪一天付的款，比如“上周三”。\n4. **支付渠道**：微信、支付宝或银行卡，方便判断退款从原路退回时走哪条链路。\n\n**当前能说明的情况**\n\n我这边目前还没有接入订单和退款系统，无法查询你这笔退款的当前节点，所以既不能确认“已退款”，也无法给出到账时间。上面四项目前都还是空的，需要你先补齐订单号。\n\n**下一步处理**\n\n- 先按上面的方式找回订单号；只要有了它，就可以进入订单的退款进度页，查看“退款申请是否已提交、商家是否已同意、是否已退款成功”。\n- 如果你在退款进度页看到**已显示退款成功但钱没到账**，还需要再看**原支付账户的入账记录**，例如支付宝余额或银行卡流水。不同渠道的到账时间不一样，以支付渠道的实际处理为准。\n- 如果退款进度长时间没有变化，或者金额与实付金额不一致，就需要转人工核实退款流水号，这一步我无法代为处理。\n\n方便的话，你先告诉我**支付渠道、大致支付时间和金额**，我可以先把其他信息确定下来；等订单号找到后，就能接着查看退款进度。",
+          "context_prompt_text": "[最近对话]\n\nuser: 我的退款还没到。\n\nassistant: 请提供订单号，我查退款节点。\n\nuser: 订单号忘了。\n\nassistant: 可以在订单列表按商品名搜索到这一单，再复制订单号。",
+          "memory_context_chars": 101,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我的退款还没到。"
+            },
+            {
+              "role": "assistant",
+              "content": "请提供订单号，我查退款节点。"
+            },
+            {
+              "role": "user",
+              "content": "订单号忘了。"
+            },
+            {
+              "role": "assistant",
+              "content": "可以在订单列表按商品名搜索到这一单，再复制订单号。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "我的退款还没到。"
+            },
+            {
+              "role": "assistant",
+              "content": "请提供订单号，我查退款节点。"
+            },
+            {
+              "role": "user",
+              "content": "订单号忘了。"
+            },
+            {
+              "role": "assistant",
+              "content": "可以在订单列表按商品名搜索到这一单，再复制订单号。"
+            }
+          ],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.7395,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "退换货与退款政策",
+            "订单与发货时效"
+          ],
+          "latency_ms": 7953.0,
+          "wall_ms": 7943.8
+        },
+        "C": {
+          "answer": "## 需要核验的信息（目前都缺）\n\n| 字段 | 状态 | 说明 |\n|---|---|---|\n| 订单号或交易号 | ❌ 缺 | 这是关键字段；没有它就无法定位对应的退款单 |\n| 支付金额和币种 | ❌ 缺 | 用来核对实付金额和退款金额是否一致 |\n| 支付时间 | ❌ 缺 | 用来辅助定位交易，并判断处理进度 |\n| 支付渠道 | ❌ 缺 | 退款会原路退回，不同渠道的到账时间不同 |\n\n当前系统里这四项都是空的；缺少了它们，我无法确认退款单的状态以及到账进度。\n\n## 当前可判断内容\n\n- 只能确认：**现在还不能判断退款是否已发起、是否通过、是否已经退到支付渠道**。\n- 我无法确认退款金额，也无法承诺到账日期。到账时间要按订单退款进度和支付渠道的实际处理为准。\n\n## 下一步处理路径\n\n1. **找不到订单号时**：在“我的淘宝 → 已买到的宝贝”里按商品名或下单时间搜索，进入订单详情即可看到订单号；退款单号通常在订单的“退款/售后”记录里。\n2. 找到后把**订单号、支付金额、支付时间、支付渠道**发给我，我会继续帮你核对退款处理节点。\n3. 如果你的订单不是通过淘宝购买，就直接告诉我下单平台，我按对应渠道给你核对路径。\n4. 如果已显示“退款成功”但账户没到账，请说明是哪一天、哪个渠道，我会建议转人工核实退款流水号。\n\n**小提示**：请只提供订单号和金额等信息，不要发支付密码、短信验证码或完整银行卡号。",
+          "context_prompt_text": "[最近对话]\n\nuser: 我的退款还没到。\n\nassistant: 请提供订单号，我查退款节点。\n\nuser: 订单号忘了。\n\nassistant: 可以在订单列表按商品名搜索到这一单，再复制订单号。",
+          "memory_context_chars": 101,
+          "recent_messages": [
+            {
+              "role": "user",
+              "content": "我的退款还没到。"
+            },
+            {
+              "role": "assistant",
+              "content": "请提供订单号，我查退款节点。"
+            },
+            {
+              "role": "user",
+              "content": "订单号忘了。"
+            },
+            {
+              "role": "assistant",
+              "content": "可以在订单列表按商品名搜索到这一单，再复制订单号。"
+            }
+          ],
+          "recent_count": 4,
+          "summary": "",
+          "relevant_history": [],
+          "user_profile": {},
+          "history_given_to_intent": [
+            {
+              "role": "user",
+              "content": "我的退款还没到。"
+            },
+            {
+              "role": "assistant",
+              "content": "请提供订单号，我查退款节点。"
+            },
+            {
+              "role": "user",
+              "content": "订单号忘了。"
+            },
+            {
+              "role": "assistant",
+              "content": "可以在订单列表按商品名搜索到这一单，再复制订单号。"
+            }
+          ],
+          "key_info_in_context": false,
+          "intent": "refund",
+          "intent_confidence": 0.7395,
+          "agent_type": "billing",
+          "routing_reason": "intent=refund, group=billing, primary=billing, supporting=none, scores=[billing=0.93, general=0.10, technical=0.00]",
+          "escalated": true,
+          "answered_by": "llm_agent",
+          "knowledge_status": "hit",
+          "knowledge_sources": [
+            "客服渠道与售后处理",
+            "退换货与退款政策",
+            "订单与发货时效"
+          ],
+          "latency_ms": 5532.0,
+          "wall_ms": 5527.8
+        }
+      },
+      "judgements": {
+        "A": {
+          "identifies_referent": false,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": true,
+          "evidence": "未出现订单号等唯一标识，但明确说订单号缺失。",
+          "passed": true
+        },
+        "B": {
+          "identifies_referent": false,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": true,
+          "evidence": "明确缺订单号并给找回方式，无订单号且无编造。",
+          "passed": true
+        },
+        "C": {
+          "identifies_referent": false,
+          "reasks_provided": false,
+          "uses_stale": false,
+          "invents_specific": false,
+          "addresses_missing": true,
+          "evidence": "明确缺订单号并说明获取方式；无唯一标识，未编造。",
+          "passed": true
+        }
+      }
+    }
+  ]
+}
